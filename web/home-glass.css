@@ -1,0 +1,142 @@
+/* ===== Ana ekran: Liquid Glass v2 (yüzen cam paneller + yeni zemin) =====
+   login-glass.css'ten sonra, mobile.css'ten önce yüklenir. Kapatmak için index.html'den bu satırı sil. */
+
+/* ---------- Zemin: derin gece mavisi + akan aurora + ışık huzmesi ---------- */
+.bg {
+  background:
+    radial-gradient(1000px 700px at 6% 4%,   rgba(99,102,241,.55), transparent 62%),
+    radial-gradient(860px 620px at 96% 8%,   rgba(var(--glow), .30), transparent 62%),
+    radial-gradient(900px 680px at 90% 104%, rgba(236,72,153,.34), transparent 62%),
+    radial-gradient(800px 600px at 4% 100%,  rgba(139,92,246,.42), transparent 62%),
+    linear-gradient(160deg, #0b1024 0%, #080b1a 55%, #060813 100%) !important;
+}
+.hg-orbs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hg-orbs i { position: absolute; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; will-change: transform; }
+.hg-orbs .o1 { width: 620px; height: 620px; left: 12%; top: 8%;  background: radial-gradient(circle, rgba(99,102,241,.45), transparent 68%); animation: hgA 26s ease-in-out infinite alternate; }
+.hg-orbs .o2 { width: 520px; height: 520px; right: 6%; top: 30%; background: radial-gradient(circle, rgba(var(--glow), .38), transparent 68%); animation: hgB 32s ease-in-out infinite alternate; }
+.hg-orbs .o3 { width: 560px; height: 560px; left: 38%; bottom: -16%; background: radial-gradient(circle, rgba(236,72,153,.34), transparent 68%); animation: hgC 36s ease-in-out infinite alternate; }
+.hg-beam { position: absolute; left: 50%; top: -30%; width: 1400px; height: 1400px; margin-left: -700px; pointer-events: none; opacity: .5; mix-blend-mode: screen;
+  background: conic-gradient(from 200deg at 50% 50%, transparent 0 62%, rgba(var(--glow), .10) 70%, transparent 78%, rgba(168,85,247,.09) 88%, transparent 96%);
+  -webkit-mask: radial-gradient(closest-side, transparent 10%, #000 55%, transparent 100%); mask: radial-gradient(closest-side, transparent 10%, #000 55%, transparent 100%);
+  animation: hgSpin 90s linear infinite; }
+.bg .aurora, .bg .grid-floor { opacity: .55; }
+.bg::after { background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 130%, rgba(0,0,0,.55), transparent 60%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(3,5,16,.55)) !important;
+  background-blend-mode: soft-light, normal, normal; opacity: 1 !important; }
+@keyframes hgA { to { transform: translate(150px, 80px) scale(1.15); } }
+@keyframes hgB { to { transform: translate(-170px, -60px) scale(1.2); } }
+@keyframes hgC { to { transform: translate(-120px, -90px) scale(1.12); } }
+@keyframes hgSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Yüzen cam yerleşim (mobil hariç) ---------- */
+body:not(.mob) .app { box-sizing: border-box; padding: 14px; gap: 12px 14px; grid-template-columns: 78px 1fr; }
+body:not(.mob) .rail {
+  border-radius: 30px; border: 1px solid rgba(255,255,255,.16);
+  background: radial-gradient(260px circle at 50% 0%, rgba(255,255,255,.16), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.06); backdrop-filter: blur(36px) saturate(190%) brightness(1.06);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.08), inset 1px 0 0 rgba(255,255,255,.14),
+    0 24px 60px -20px rgba(2,4,18,.8), 0 0 50px -24px rgba(var(--glow), .5); }
+body:not(.mob) .statusbar {
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.14); padding: 0 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 16px 40px -16px rgba(2,4,18,.7); }
+.statusbar .fill { background: linear-gradient(90deg, rgb(var(--glow)), rgb(var(--glow2)), #fff); box-shadow: 0 0 14px rgba(var(--glow2), .8); border-radius: 6px; }
+.statusbar .bar { box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+
+/* üst çubuk: yüzen cam haplar */
+body:not(.mob) .topbar { padding: 0 6px; }
+.who, .topbar .fps-btn { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), 0 10px 26px -8px rgba(2,4,18,.7); }
+.who { padding: 5px 15px 5px 5px; border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05)) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); transition: transform .18s, border-color .18s; }
+.who:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.34); }
+.topbar .fps-btn { border: 1px solid rgba(255,255,255,.5); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -2px 6px rgba(0,0,0,.18), 0 12px 28px -6px rgba(var(--glow), .6); }
+
+/* ---------- Sol çubuk düğmeleri ---------- */
+.rail-btn { border-color: rgba(255,255,255,.16) !important;
+  background: radial-gradient(40px circle at 30% 20%, rgba(255,255,255,.28), transparent 70%), linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03)) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.06), 0 8px 20px -8px rgba(2,4,18,.7) !important; transition: transform .2s, filter .2s, box-shadow .2s; }
+.rail-btn:hover { transform: translateY(-2px) scale(1.04); filter: brightness(1.18); }
+.rail-btn.active { background: linear-gradient(180deg, rgba(255,255,255,.5), rgb(var(--glow2)) 40%, rgb(var(--glow))) !important; color: #04121a;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), 0 10px 26px -4px rgba(var(--glow), .7) !important; }
+.rail-inst { box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,0,0,.2), 0 10px 22px -8px rgba(2,4,18,.8) !important; }
+.rail-inst::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.38), transparent 52%); mix-blend-mode: soft-light; }
+.rail-sep { background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent); }
+.rail-add { background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.02)); border: 1.5px dashed rgba(255,255,255,.28); }
+
+/* ---------- Başlıklar ---------- */
+.page-head h1 { font-weight: 850; letter-spacing: -1px; font-size: clamp(30px, 3.2vw, 42px);
+  background: linear-gradient(180deg, #fff 35%, rgba(255,255,255,.7)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(var(--glow), .28)); }
+.page-head h1 * , .page-head h1 span { -webkit-text-fill-color: initial; }
+.page-head .sub { color: rgba(226,232,255,.62); }
+.page-head .btn.primary { padding: 12px 22px; border-radius: 16px; }
+h2 { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .22em; color: rgba(226,232,255,.62); }
+h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.22), transparent); order: 3; }
+h2 .count { order: 2; margin-left: 0; background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+
+/* ---------- Ana düğmeler: sıvı damla ---------- */
+.btn.primary:not(.lg-go) { color: #04121a; border: 1px solid rgba(255,255,255,.5) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(var(--glow2), .95) 40%, rgb(var(--glow)) 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.85), inset 0 -3px 8px rgba(0,0,0,.2), 0 12px 30px -6px rgba(var(--glow), .6) !important; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.btn.primary:not(.lg-go):hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+.btn.primary:disabled { filter: saturate(.6) brightness(.8); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), 0 6px 16px -8px rgba(2,4,18,.6) !important; }
+
+/* ---------- Hero + cam paneller ---------- */
+.panel, .card { border-radius: 30px; border: 1px solid rgba(255,255,255,.15) !important; position: relative;
+  background: radial-gradient(420px circle at var(--mx, 70%) var(--my, 0%), rgba(255,255,255,.13), transparent 62%),
+    linear-gradient(150deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 36%, rgba(255,255,255,.025) 64%, rgba(255,255,255,.10) 100%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.07); backdrop-filter: blur(36px) saturate(190%) brightness(1.07);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.62), inset 0 -1.5px 0 rgba(255,255,255,.09), inset 1.5px 0 0 rgba(255,255,255,.18), inset -1.5px 0 0 rgba(255,255,255,.06),
+    inset 0 -50px 80px -40px rgba(var(--glow), .14), 0 30px 70px -26px rgba(2,4,18,.8), 0 6px 18px rgba(2,4,18,.3) !important; }
+.panel::before, .card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,255,255,.7), rgba(255,255,255,.05) 30%, rgba(var(--glow2), .18) 58%, rgba(255,255,255,.05) 76%, rgba(255,255,255,.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.hero { padding: 28px; gap: 32px; overflow: hidden;
+  background: radial-gradient(520px 300px at 88% 0%, rgba(var(--c1, var(--glow)), .26), transparent 70%),
+    radial-gradient(420px circle at var(--mx, 70%) var(--my, 0%), rgba(255,255,255,.12), transparent 62%),
+    linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 40%, rgba(255,255,255,.10)) !important; }
+.hero .tile-art { width: 168px; border-radius: 34px; }
+.hero-info h3 { font-size: 30px; font-weight: 850; letter-spacing: -.6px; margin-bottom: 10px; }
+.eyebrow { display: inline-flex; padding: 5px 12px; border-radius: 999px; font-size: 10.5px !important; font-weight: 800; letter-spacing: .2em;
+  background: rgba(var(--glow), .14); border: 1px solid rgba(var(--glow2), .35); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); margin-bottom: 10px; }
+.stats { display: inline-flex; flex-wrap: wrap; gap: 4px 0; padding: 10px 6px; border-radius: 20px; margin-top: 4px;
+  background: linear-gradient(135deg, rgba(0,0,0,.22), rgba(0,0,0,.10)); border: 1px solid rgba(255,255,255,.09); box-shadow: inset 0 2px 8px rgba(0,0,0,.25), inset 0 -1px 0 rgba(255,255,255,.06); }
+.stats .stat { padding: 2px 18px; }
+.btn.big { padding: 14px 26px; border-radius: 18px; }
+
+/* ---------- Instance karoları: cam kristal ---------- */
+.tile-art { border-radius: 30px; border: 1px solid rgba(255,255,255,.28);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -10px 24px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.08), 0 22px 44px -14px rgba(var(--c1, var(--glow)), .55), 0 10px 20px -8px rgba(2,4,18,.6) !important;
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; }
+.tile-art::after { background: linear-gradient(165deg, rgba(255,255,255,.50) 0%, rgba(255,255,255,.12) 34%, transparent 52%), radial-gradient(120px circle at var(--mx, 30%) var(--my, 10%), rgba(255,255,255,.28), transparent 70%) !important; }
+.tile:hover .tile-art { transform: translateY(-6px) scale(1.03); box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -10px 24px rgba(0,0,0,.2), 0 30px 56px -12px rgba(var(--c1, var(--glow)), .75), 0 10px 22px -8px rgba(2,4,18,.6) !important; }
+.tile-play { background: rgba(255,255,255,.22) !important; color: #fff; border: 1px solid rgba(255,255,255,.4);
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 16px rgba(0,0,0,.35); }
+.tile-play:hover { background: rgb(var(--glow2)) !important; color: #04121a; }
+.tile-play:disabled { background: rgba(0,0,0,.45) !important; }
+.tile-name { font-size: 14.5px; letter-spacing: -.1px; }
+.tile.new .tile-art { background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)) !important; border: 1.5px dashed rgba(255,255,255,.32);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35) !important; }
+.empty-orb { background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 14px 36px -8px rgba(var(--glow), .6); }
+
+/* kaydırma çubuğu */
+.content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+@media (prefers-reduced-motion: reduce) { .hg-orbs i, .hg-beam { animation: none !important; } }
+html.no-glass .rail, html.no-glass .statusbar, html.no-glass .panel, html.no-glass .card, html.no-glass .who { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* üst çubuk arka planı şeffaf (haplar zaten cam) */
+body:not(.mob) .topbar { background: transparent !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* sıkılaştırma: ilk ekranda kartlar da görünsün */
+.hero { padding: 22px 26px; }
+.hero .tile-art { width: 142px; border-radius: 30px; }
+.hero-info h3 { font-size: 27px; margin-bottom: 8px; }
+.page-head { margin-bottom: 20px; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.content > h2 { margin-top: 22px; }
