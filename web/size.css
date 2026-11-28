@@ -1,0 +1,18 @@
+/* ===== Büyük pencere: sol çubuk ve genel ölçek ===== */
+body:not(.mob) .app { grid-template-columns: 98px 1fr; }
+body:not(.mob) .rail { padding: 20px 0 22px; gap: 14px; border-radius: 32px; }
+.rail .logo { width: 64px !important; height: 64px !important; margin-bottom: 4px; }
+.rail-btn, .rail-inst, .rail-add { width: 58px !important; height: 58px !important; }
+.rail-inst { border-radius: 19px; }
+.rail-inst:hover, .rail-inst.active { border-radius: 15px; }
+.rail-add { border-radius: 50%; }
+.rail-sep { width: 38px; }
+.rail-instances { gap: 14px; padding: 4px 0; }
+.rail.expanded .rail-instances { overflow-y: auto; min-height: 0; }
+.rail-toggle { width: 58px; }
+.rail-bottom { gap: 14px; }
+.rail-inst.active::before { left: -22px; }
+.rail-inst .live { width: 15px; height: 15px; }
+.rail-inst .tile-img { border-radius: inherit; object-fit: cover; }
+.rail-btn svg { width: 24px; height: 24px; }
+.native::after { border-radius: 10px; }

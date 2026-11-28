@@ -1,0 +1,193 @@
+/* Riven arayüz cilası (v2.1) — renk paleti DEĞİŞMEDİ: yalnızca boşluk, hiyerarşi, yüzey ve hareket düzeni.
+   liquid.css'ten SONRA yüklenir; kapatmak için index.html'deki refine.css satırını sil. */
+:root {
+  --r-sm: 12px; --r-md: 18px; --r-lg: 26px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --hair: rgba(255,255,255,.10);
+  --text-2: rgba(232,243,236,.72);
+  --muted: #9fb2bd;                         /* biraz daha okunaklı ikincil metin */
+}
+
+/* ---- Yerleşim: geniş pencerede içerik ortalı ve okunaklı genişlikte ---- */
+.content { padding: 32px clamp(24px, 4vw, 56px) 36px; }
+.content > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.page-head { margin-bottom: 26px; padding-bottom: 0; border-bottom: 0; }
+.page-head::after { display: none !important; }   /* alt yazının üstünden geçen ince çizgiyi kaldır */
+.page-head h1 { font-size: clamp(28px, 3vw, 36px); line-height: 1.1; }
+.page-head .sub { margin-top: 8px; font-size: 15px; color: var(--text-2); opacity: 1; }
+
+/* ---- Sol çubuk: logo daha büyük, düğmeler tek ritimde ---- */
+.rail { gap: 12px; padding: 16px 0 18px; }
+.logo { width: 54px; height: 54px; margin-bottom: 8px; animation: none; filter: drop-shadow(0 6px 16px rgba(99,102,241,.45)); }
+.logo:hover { filter: drop-shadow(0 8px 22px rgba(34,211,238,.6)); transform: translateY(-2px) scale(1.06); }
+.logo-img { image-rendering: auto; }
+.rail-btn, .rail-inst { width: 46px; height: 46px; }
+.rail-inst { border-radius: 15px; box-shadow: 0 6px 16px -6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.rail-inst.active { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 10px 24px -6px rgba(var(--glow), .6); animation: none; }
+.rail-btn.active { animation: none; }
+.rail .spacer { min-height: 8px; }
+
+/* ---- Üst ve alt çubuk: daha ince, daha sakin ---- */
+.topbar { height: 56px; }
+.who { border-radius: 999px; padding: 5px 14px 5px 6px; }
+.fps-btn { border-radius: 999px; }
+.statusbar { font-size: 12.5px; color: var(--text-2); }
+.statusbar .bar { height: 5px; }
+
+/* ---- Başlıklar ---- */
+h2 { margin: 36px 0 16px; font-size: 12px; letter-spacing: .16em; }
+h2 .count { font-size: 11px; letter-spacing: 0; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--hair); color: var(--text-2); }
+
+/* ---- Kahraman kart (son oynanan) ---- */
+.hero { border-radius: 30px; padding: 28px 32px; gap: 32px; align-items: center; }
+.hero .tile-art { width: 176px; border-radius: 28px; }
+.hero h3 { font-size: clamp(26px, 2.6vw, 34px); margin: 4px 0 18px; }
+.stats { gap: 14px 0; }
+.stat { background: none !important; border: 0 !important; border-radius: 0; padding: 0 22px; border-left: 1px solid var(--hair) !important; }
+.stat:first-child { padding-left: 0; border-left: 0 !important; }
+.stat-l { font-size: 10.5px; letter-spacing: .14em; color: var(--muted); }
+.stat-v { font-size: 18px; letter-spacing: -.01em; }
+
+/* ---- Instance ızgarası ---- */
+.grid { gap: 26px 22px; }
+.tile-art { border-radius: 26px; border: 1px solid rgba(255,255,255,.18); }
+.tile-art::before { height: 46%; opacity: .75; }           /* alttaki sert koyu bant yumuşar */
+.tile-name { margin-top: 12px; font-size: 14.5px; text-align: left; padding-left: 4px; }
+.tile-meta { color: var(--muted); font-size: 12px; text-align: left; padding-left: 4px; margin-top: 3px; }
+.tile.new .tile-meta { color: var(--muted); }
+.tile { text-align: left; }
+
+/* ---- Düğmeler ---- */
+.btn { border-radius: 14px; font-weight: 650; letter-spacing: .005em; }
+.btn.primary { border-radius: 15px; }
+.btn.big { padding: 13px 24px; }
+.btn:focus-visible, .rail-btn:focus-visible, .tab:focus-visible, .tile:focus-visible, .input:focus-visible, .select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(var(--glow), .9); outline-offset: 3px;
+}
+
+/* ---- Paneller, satırlar, sekmeler ---- */
+.panel, .card { border-radius: var(--r-lg); }
+.row { border-radius: var(--r-md); }
+.tab { border-radius: 12px; }
+.chip { border-radius: 999px; }
+.input, .select, textarea { border-radius: 14px; }
+.empty { padding: 44px 24px; text-align: center; }
+
+/* ---- Modal ve bildirim ---- */
+.modal { border-radius: 28px; }
+.toast { border-radius: 16px; }
+
+/* ---- Giriş kartı ---- */
+.in-logo img { border-radius: 30px; }
+
+/* ---- Hareket: yalnızca eylemlere cevap; başka süs animasyonu yok ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* dar pencere */
+@media (max-width: 900px) {
+  .hero { flex-wrap: wrap; padding: 22px; }
+  .stat { padding: 0 16px; }
+}
+
+/* =====================================================================
+   SIVI CAM (Liquid Glass) — daha saydam yüzey, parlak kenar, iç ışık, kırılma hissi
+   ===================================================================== */
+:root {
+  --lq-fill: linear-gradient(145deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.06) 38%, rgba(255,255,255,.03) 62%, rgba(255,255,255,.12) 100%);
+  --lq-blur: blur(34px) saturate(210%) brightness(1.10) contrast(1.02);
+  --lq-edge: inset 0 1.5px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.12),
+             inset 1.5px 0 0 rgba(255,255,255,.28), inset -1px 0 0 rgba(255,255,255,.10),
+             inset 0 0 36px rgba(255,255,255,.06), inset 0 -22px 40px -18px rgba(var(--glow), .16);
+  --lq-drop: 0 24px 60px -18px rgba(2,4,18,.62), 0 4px 14px rgba(2,4,18,.30);
+}
+.panel, .card, .modal, .toast, .notice {
+  background: var(--lg-spec), var(--lq-fill) !important;
+  -webkit-backdrop-filter: var(--lq-blur); backdrop-filter: var(--lq-blur);
+  border: 1px solid rgba(255,255,255,.20) !important;
+  box-shadow: var(--lq-edge), var(--lq-drop) !important;
+  position: relative;
+}
+/* kenarda ışığın kırıldığı parlak çerçeve: köşelerde parlak, ortada sönük */
+.panel::before, .card::before, .modal::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+  background: linear-gradient(140deg, rgba(255,255,255,.85), rgba(255,255,255,.05) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hero::before { opacity: 1; filter: none; width: auto; aspect-ratio: auto; inset: 0; }   /* polish.css'teki ışık küresini ezer; kenar çerçevesi kalsın */
+.hero { background: var(--lg-spec), radial-gradient(520px 260px at 85% 0%, rgba(var(--glow), .18), transparent 70%), var(--lq-fill) !important; }
+
+/* yan, üst ve alt çubuk: buzlu cam şerit */
+.rail, .topbar, .statusbar {
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(200%); backdrop-filter: blur(36px) saturate(200%);
+}
+.rail { box-shadow: inset -1px 0 0 rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.30), 24px 0 60px -20px rgba(2,4,18,.5) !important; }
+
+/* küçük cam öğeler: kapsül düğmeler */
+.btn:not(.primary), .tab, .chip, .icon-btn, .who {
+  background: var(--lg-spec), linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.05)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255,255,255,.24) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -8px 14px -8px rgba(255,255,255,.10), 0 8px 20px -8px rgba(2,4,18,.45) !important;
+}
+.rail-btn {
+  background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.34), rgba(255,255,255,.07) 60%), rgba(255,255,255,.04) !important;
+  border: 1px solid rgba(255,255,255,.26) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -6px 10px -4px rgba(255,255,255,.12), 0 8px 18px -8px rgba(2,4,18,.5) !important;
+}
+.rail-btn.active { background: linear-gradient(135deg, var(--g2), var(--g3)) !important; }
+
+/* ana düğme: sıvı damla — üstte parlak yay, altta renk derinliği */
+.btn.primary {
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -10px 18px -8px rgba(0,0,0,.28), inset 0 0 20px rgba(255,255,255,.12),
+              0 14px 34px -10px rgba(var(--glow), .75) !important;
+  border: 1px solid rgba(255,255,255,.35) !important;
+}
+.btn.primary::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 46%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+
+/* instance ikonları: camın içinde duran renkli taş */
+.tile-art, .rail-inst {
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.60), inset 0 -14px 24px -10px rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.18),
+              0 18px 40px -14px rgba(2,4,18,.65) !important;
+}
+.tile-art::after { background: radial-gradient(circle at var(--mx, 28%) var(--my, 12%), rgba(255,255,255,.55), transparent 52%), linear-gradient(180deg, rgba(255,255,255,.22), transparent 42%) !important; }
+
+/* girdiler: içe oyulmuş cam */
+.input, .select, textarea {
+  background: linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,.18)) !important;
+  border: 1px solid rgba(255,255,255,.20) !important;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,.40), inset 0 -1px 0 rgba(255,255,255,.18) !important;
+}
+.statusbar .fill { background: linear-gradient(90deg, var(--g3), var(--g2), #fff); }
+html.no-glass .panel::before, html.no-glass .card::before, html.no-glass .modal::before { display: none; }
+@media (prefers-reduced-transparency: reduce) { .panel::before, .card::before, .modal::before { display: none; } }
+
+/* ---- Arka plan: eski piksel manzara/ızgara yerine bgfx.js sahnesi ---- */
+#scene { opacity: 1 !important; }
+.bg .aurora, .bg .grid-floor { display: none !important; }
+.bg .b1 { opacity: .22; } .bg .b2 { opacity: .12; }
+
+/* ---- Giriş ekranı: siyah yerine ana ekranla aynı indigo-mor-camgöbeği ışık zemini ---- */
+#login-root {
+  background:
+    radial-gradient(900px 640px at 8% 6%, rgba(99,102,241,.60), transparent 62%),
+    radial-gradient(760px 560px at 96% 10%, rgba(139,92,246,.50), transparent 62%),
+    radial-gradient(820px 620px at 88% 100%, rgba(236,72,153,.34), transparent 62%),
+    radial-gradient(700px 520px at 14% 98%, rgba(34,211,238,.38), transparent 62%),
+    linear-gradient(165deg, #0d1226, #070a15) !important;
+}
+#login-root::before { background: radial-gradient(700px 500px at 28% 52%, rgba(var(--glow), .14), transparent 62%) !important; }
+#login-root .lg-video.on, #login-root.intro .lg-video.on { mix-blend-mode: screen; opacity: .32; filter: grayscale(1) contrast(1.1) brightness(.9); }
+.lgx-tint { opacity: .26 !important; }
+.lgx-shade { background: radial-gradient(900px 600px at 26% 52%, rgba(var(--glow), .08), transparent 62%), linear-gradient(180deg, rgba(4,6,18,.10), rgba(4,6,18,.55)) !important; }
+#login-root::after { background: radial-gradient(ellipse at center, transparent 45%, rgba(4,6,18,.60)) !important; }
+.lg-card {
+  background: var(--lg-spec), var(--lq-fill) !important;
+  -webkit-backdrop-filter: var(--lq-blur); backdrop-filter: var(--lq-blur);
+  border: 1px solid rgba(255,255,255,.22) !important; box-shadow: var(--lq-edge), var(--lq-drop) !important;
+}
+.lg-plate { background: rgba(8,10,28,.55); } .lg-input { background: rgba(0,0,0,.34); }

@@ -1,0 +1,36 @@
+## 2.1.2
+- Pencere köşeleri yuvarlak (Windows 11'de DWM, Windows 10'da pencere bölgesi). Açılış boyutu büyütüldü (çalışma alanının ~%86'sı, en çok 1760x1040). Sol çubuk büyütüldü: düğmeler 58 px, instance sayısı pencere yüksekliğine göre ayarlanır.
+- Otomatik güncelleme tamamen sessiz: kurulum/indirme penceresi açılmaz (`/VERYSILENT`), launcher kendiliğinden kapanıp yeniden açılır.
+- Giriş ekranı kaldırıldı: oyuncu adı bir kere kaydedilince "Kim oynuyor?" ekranı bir daha çıkmaz. Açılışta sadece logo + "RIVEN LAUNCHER" + aurora arka plan kısa süre görünür (tıklayınca geçilir). İlk açılışta aynı ekranda sadece ad kutusu çıkar; ad bilgisayara kaydedilir. Ad sonradan Hesap sayfasından değiştirilebilir.
+
+## 2.1.1
+- Otomatik güncelleme düzeltildi: "Kur" düğmesi artık gerçekten kuruyor (daha önce hiçbir şey yapmıyordu). Windows'ta indirme bitince kendiliğinden kurulur (oyun açıksa kapanınca), kurulum bitince launcher yeniden açılır. Linux'ta pkexec ile `dpkg -i` denenir.
+
+## 2.1.0
+### Pencere
+- Çerçevesiz pencere: sağ üstte küçült / büyüt / kapat düğmeleri, üst çubuktan sürükleme, kenarlardan boyutlandırma (Photino `SetChromeless`, `/api/win/*` rotaları).
+- Açılış boyutu ekrana göre hesaplanır (çalışma alanının ~%78'i; en az 1180x740, en çok 1600x960); ne tam ekran ne küçük. Alt sınır 1000x660.
+- Kurulum: kısayollar `riven.ico`'yu açıkça kullanır, eski kısayollar silinir ve kurulum sonunda Windows simge önbelleği yenilenir (eski logo kalıyordu).
+
+### Forge / OptiFine düzeltmeleri
+- Forge: kurulu sürüm araması artık `<mc>-` önekiyle yapılır (1.20 için 1.20.1 Forge'u yanlış seçilmiyordu); sürümler sayısal sıralanır (47.10 > 47.2); `Forge` büyük/küçük harf fark etmez.
+- Forge: yükleyici Windows'ta `java.exe` ile çalışır (çıktı konsola düşer), başarısız olursa hata mesajına yükleyicinin son satırları eklenir.
+- OptiFine: önizleme (pre) sürümleri atlanır, yama adları doğal sıralanır (G10 > G9); kurulu sürüm seçimi de aynı kurala uyar.
+
+### Görsel yenileme
+- Yeni logo: arkada buzlu cam küp, önde parlak cam 3B "R", ışık parıltıları; 16 px dahil net.
+- `riven.ico` (16–256), favicon'lar, `web/logo.svg`, kurulum sihirbazı görselleri yenilendi.
+- `web/refine.css`: renkler aynı kalarak boşluk, hizalama, hero kart, ızgara ve odak halkaları düzenlendi.
+- `web/bgfx.js`: yeni arka plan (akan aurora, süzülen cam küpler, yıldız tozu); giriş ekranı aynı zemine ve cam karta geçti.
+
+# Değişiklikler
+
+## 2.0.0 — Büyük güncelleme
+- **Yeniden yazım:** Launcher artık Python yerine **C# (.NET 8)** ana uygulama + **C++17** yerel çekirdek.
+  - C++: SHA-1, çevrimdışı UUID, PNG/skin işleme, oyun süreci yönetimi, dizin boyutu.
+  - C#: sunucu/rotalar, Minecraft kurulumu (Vanilla/Fabric/Forge/OptiFine, Java otomatik indirme), Microsoft girişi, Modrinth/CurseForge, skin, Discord, FPS Boost, güncelleme.
+- **Yeni görünüm:** Liquid glass arayüz (cam yüzeyler, imleci izleyen parlama) ve yeşil olmayan, hareketli gece mavisi arka plan. Konsoldan `rivenGlass(false)` ile kapatılabilir.
+- **Varsayılan renk Turkuaz** oldu; Yeşil renk seçeneklerinde duruyor. Uygulama ikonu (pencere, görev çubuğu, exe), favicon ve kurulum sihirbazı görselleri de turkuaz.
+- **Android kaldırıldı.** Yalnızca Windows (Setup.exe) ve Linux (.deb).
+- Aynı web arayüzü ve API sözleşmesi korundu.
+- Bilinenler: CurseForge modpack kurulumu ve resmi launcher oturumunu içe aktarma henüz yok; oyun içi temanın dinamik vurgu/cam üretimi taşınmadı.

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="riven-token" content="__RIVEN_TOKEN__">
+  <meta name="theme-color" content="#0d1226">
+  <title>Riven Launcher</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/polish.css">
+  <link rel="stylesheet" href="/liquid.css">
+  <link rel="stylesheet" href="/refine.css">
+  <link rel="stylesheet" href="/login-glass.css">
+  <link rel="stylesheet" href="/home-glass.css">
+  <link rel="stylesheet" href="/liquid2.css">
+  <link rel="stylesheet" href="/loading.css">
+  <link rel="stylesheet" href="/mobile.css" media="(max-width: 760px), (max-height: 560px)">
+  <link rel="stylesheet" href="/bg-final.css">
+  <link rel="stylesheet" href="/welcome.css">
+  <link rel="stylesheet" href="/size.css">
+</head>
+<body>
+  <div class="bg"><span class="blob b1"></span><span class="blob b2"></span><canvas id="scene"></canvas></div>
+  <div class="app">
+    <nav class="rail" id="rail"></nav>
+    <header class="topbar pywebview-drag-region" id="topbar"></header>
+    <main class="content" id="view"></main>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+  <div class="winctl" id="winctl" hidden></div>
+  <div id="login-root"></div>
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+  <script src="/i18n.js"></script>
+  <script src="/extras.js"></script>
+  <script src="/welcome.js"></script>
+  <script src="/bgfx.js"></script>
+  <script src="/afk.js"></script>
+  <script src="/app.js"></script>
+  <script src="/liquid.js"></script>
+  <script src="/liquid2.js"></script>
+  <script src="/loading.js"></script>
+</body>
+</html>

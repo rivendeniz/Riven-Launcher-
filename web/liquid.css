@@ -1,0 +1,92 @@
+/* Liquid glass + yeşil olmayan arka plan. polish.css'ten SONRA yüklenir; kapatmak için index.html'den bu satırı sil. */
+
+/* ---- Renk zemini: tema ne olursa olsun nötr gece mavisi (vurgu rengi yalnızca düğme/ışıltıda kalır) ---- */
+:root, html[data-theme] {
+  --bg1: #0d1226; --bg2: #070a15; --panel-solid: rgba(17, 22, 42, .80);
+  --lg-fill: linear-gradient(135deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.045) 42%, rgba(255,255,255,.085) 100%);
+  --lg-blur: blur(26px) saturate(185%) brightness(1.07);
+  --lg-edge: rgba(255,255,255,.17);
+  --lg-shadow: 0 14px 44px rgba(2,4,14,.45), 0 2px 6px rgba(2,4,14,.30),
+    inset 0 1px 0 rgba(255,255,255,.46), inset 0 -1px 0 rgba(255,255,255,.07),
+    inset 1px 0 0 rgba(255,255,255,.14), inset -1px 0 0 rgba(255,255,255,.05),
+    inset 0 0 26px rgba(255,255,255,.035);
+  --lg-spec: radial-gradient(260px circle at var(--mx, 28%) var(--my, 0%), rgba(255,255,255,.17), transparent 58%);
+}
+
+.bg {
+  background:
+    radial-gradient(900px 620px at 8% 6%, rgba(99,102,241,.62), transparent 62%),     /* indigo */
+    radial-gradient(760px 560px at 94% 12%, rgba(34,211,238,.30), transparent 62%),  /* camgöbeği */
+    radial-gradient(820px 620px at 82% 100%, rgba(236,72,153,.36), transparent 62%), /* gül */
+    radial-gradient(640px 480px at 18% 96%, rgba(139,92,246,.44), transparent 62%),  /* mor */
+    radial-gradient(520px 380px at 50% 46%, rgba(var(--glow), .07), transparent 70%),/* temanın çok hafif izi */
+    linear-gradient(165deg, var(--bg1), var(--bg2)) !important;
+}
+.bg .b1 { background: #6366f1; opacity: .38; }
+.bg .b2 { background: #ec4899; opacity: .20; }
+.bg::before {                      /* üçüncü, yavaş süzülen ışık küresi */
+  content: ""; position: absolute; width: 520px; height: 520px; left: 38%; top: 34%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,211,238,.30), transparent 68%); filter: blur(70px);
+  animation: lgDrift3 38s ease-in-out infinite alternate; will-change: transform; pointer-events: none;
+}
+.bg::after {                       /* ince doku (bantlaşmayı önler) + vinyet */
+  opacity: 1 !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E") ,
+    radial-gradient(1200px 700px at 50% -10%, rgba(255,255,255,.07), transparent 60%),
+    radial-gradient(ellipse at 50% 125%, rgba(0,0,0,.55), transparent 60%) !important;
+  background-blend-mode: soft-light, normal, normal;
+}
+#scene { opacity: .55; }
+@keyframes lgDrift3 { to { transform: translate(-220px, 90px) scale(1.25); } }
+
+/* ---- Büyük cam yüzeyler ---- */
+.panel, .card, .modal, .toast, .notice {
+  background: var(--lg-spec), var(--lg-fill) !important;
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-edge) !important; box-shadow: var(--lg-shadow) !important;
+}
+.modal, .toast { background: var(--lg-spec), linear-gradient(135deg, rgba(255,255,255,.17), rgba(255,255,255,.06)), var(--panel-solid) !important; }
+.panel { border-radius: 26px; }
+.card { border-radius: 22px; }
+.card:hover, .panel:hover { border-color: rgba(255,255,255,.28) !important; }
+
+.rail, .statusbar, .topbar {
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.10), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.statusbar { border-top: 1px solid var(--lg-edge); }
+.rail { border-right: 1px solid var(--lg-edge); }
+
+/* ---- Küçük cam öğeler (hafif blur: performans için) ---- */
+.btn:not(.primary), .tab, .chip, .rail-btn, .icon-btn, .seg, .input, .select, textarea {
+  background: var(--lg-spec), linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.04)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid var(--lg-edge) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.05), 0 6px 18px rgba(2,4,14,.28);
+}
+.input, .select, textarea { background: linear-gradient(135deg, rgba(0,0,0,.30), rgba(0,0,0,.18)) !important; box-shadow: inset 0 2px 8px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.08); }
+.btn:not(.primary):hover, .rail-btn:hover, .tab:hover, .icon-btn:hover { border-color: rgba(255,255,255,.32) !important; filter: brightness(1.12); }
+.btn:active, .rail-btn:active, .tab:active { transform: scale(.965); }
+.tab.active, .seg button.sel, .rail-btn.active { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 24px rgba(var(--glow), .30) !important; }
+
+/* Ana (vurgulu) düğme: sıvı damla görünümü */
+.btn.primary, .seg button.sel, .toggle.on {
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.60), inset 0 -2px 6px rgba(0,0,0,.18), 0 10px 28px rgba(var(--glow), .38);
+}
+.row { background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.tile-art { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.10), 0 16px 40px rgba(2,4,14,.45); }
+.backdrop { background: rgba(4,6,16,.55) !important; -webkit-backdrop-filter: blur(14px) saturate(130%); backdrop-filter: blur(14px) saturate(130%); }
+/* chip metni cam üstünde okunaklı kalsın */
+.chip { color: rgba(255,255,255,.82); }
+.chip.green { color: var(--g2); }
+::selection { background: rgba(129,140,248,.40); }
+
+/* ---- Erişilebilirlik / düşük güç ---- */
+@media (prefers-reduced-motion: reduce) { .bg::before, .bg .blob { animation: none !important; } }
+@media (prefers-reduced-transparency: reduce) {
+  .panel, .card, .modal, .toast, .rail, .statusbar, .topbar, .btn, .tab, .chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+html.no-glass .panel, html.no-glass .card, html.no-glass .rail, html.no-glass .statusbar, html.no-glass .btn, html.no-glass .tab,
+html.no-glass .modal, html.no-glass .toast, html.no-glass .chip, html.no-glass .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
