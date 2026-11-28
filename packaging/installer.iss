@@ -1,0 +1,32 @@
+; Inno Setup: Windows kurulum paketi (C# + C++ surumu). ISCC /DAppVersion=2.0.0 packaging\installer.iss
+#ifndef AppVersion
+  #define AppVersion "2.0.0"
+#endif
+[Setup]
+AppName=Riven Launcher
+AppVersion={#AppVersion}
+AppId={{B7E0C6A4-5E31-4B1F-9C55-0A1B2C3D4E5F}
+DefaultDirName={autopf}\Riven Launcher
+DefaultGroupName=Riven Launcher
+OutputDir=..\build\installer
+OutputBaseFilename=RivenLauncher-{#AppVersion}-Setup
+SetupIconFile=..\riven.ico
+UninstallDisplayIcon={app}\RivenLauncher.exe
+WizardStyle=modern
+WizardImageFile=..\installer_assets\wizard.bmp
+WizardSmallImageFile=..\installer_assets\small.bmp
+Compression=lzma2
+SolidCompression=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=lowest
+CloseApplications=yes
+[Files]
+Source: "..\build\win\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+[Icons]
+Name: "{group}\Riven Launcher"; Filename: "{app}\RivenLauncher.exe"
+Name: "{autodesktop}\Riven Launcher"; Filename: "{app}\RivenLauncher.exe"; Tasks: desktopicon
+[Tasks]
+Name: "desktopicon"; Description: "Masaüstü kısayolu"; Flags: unchecked
+[Run]
+Filename: "{app}\RivenLauncher.exe"; Description: "Riven Launcher'ı başlat"; Flags: nowait postinstall skipifsilent

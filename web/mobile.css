@@ -1,0 +1,55 @@
+/* Telefon düzeni. Yalnızca dar (dikey) ya da alçak (yatay) ekranda yüklenir (index.html'deki media). */
+html, body { overscroll-behavior: none; }
+.winctl { display: none !important; }
+button, .btn, .rail-btn { min-height: 38px; }
+input, select, textarea { font-size: 16px; }   /* otomatik yakınlaştırmayı önler */
+
+/* Dikey: yan çubuk alta iner */
+@media (max-width: 760px) {
+  .app { height: 100dvh; grid-template-columns: 1fr; grid-template-rows: 52px 1fr 38px 64px; }
+  .rail { grid-row: 4; grid-column: 1; flex-direction: row; justify-content: space-around; align-items: center;
+    gap: 4px; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--line); overflow-x: auto; }
+  .rail .logo, .rail .spacer { display: none; }
+  .rail-btn { width: 44px; height: 44px; flex: none; }
+  .topbar { grid-column: 1; padding: 0 12px; }
+  .content { grid-column: 1; padding: 14px 12px 12px; }
+  .statusbar { grid-column: 1; padding: 0 12px; gap: 10px; font-size: 11.5px; }
+  .cards { grid-template-columns: 1fr !important; }
+  .page-head h1 { font-size: 22px; }
+}
+
+/* Yatay telefon: yan çubuk solda kalır, her şey alçak ekrana göre sıkılaşır */
+@media (min-width: 761px) and (max-height: 560px) {
+  .app { height: 100dvh; grid-template-columns: 64px 1fr; grid-template-rows: 44px 1fr 32px; }
+  .rail { gap: 8px; padding: 8px 0; overflow-y: auto; }
+  .rail .logo { width: 38px; height: 38px; font-size: 18px; margin-bottom: 4px; }
+  .rail-btn { width: 40px; height: 40px; flex: none; }
+  .content { padding: 12px 18px 10px; }
+  .statusbar { padding: 0 14px; font-size: 11.5px; }
+  .page-head h1 { font-size: 22px; }
+}
+
+/* Güncelleme çubuğu alt menünün üstünde kalsın */
+@media (max-width: 760px) { .update-bar { bottom: 112px; } }
+
+/* Alçak ekran (yatay telefon) giriş ekranı: renk çubuğu üstte ortada, kart sıkılaşır, hiçbir şey kapanmaz */
+@media (max-height: 560px) {
+  #login-root { padding-top: 54px; box-sizing: border-box; overflow-y: auto; place-items: safe center; }
+  .lgx-dock { top: 8px; right: 50%; translate: 50% 0; padding: 6px 14px; gap: 10px; max-width: 96vw; }
+  .lgx-lbl { display: none; }
+  .lgx-hue { width: 80px; }
+  .lg { gap: 28px; }
+  .lg-stage { min-height: 0; }
+  .lg-plate { margin-bottom: 14px; }
+  .lg-cap { display: none; }
+  .lg-card { padding: 18px 24px 16px; }
+  .lg-brand { margin-bottom: 10px; }
+  .lg-brand img { width: 40px; height: 40px; }
+  .lg-word b { font-size: 24px; }
+  .lg-card h1 { font-size: 24px; margin-bottom: 4px; }
+  .lg-sub { display: none; }
+  .lg-field { margin: 12px 0 10px; }
+  .lg-input { padding: 20px 14px 6px 50px; font-size: 16px; }
+  .lg-go, .lg-ms { padding: 11px 16px; }
+  .lg-skin { margin-top: 10px; }
+}
