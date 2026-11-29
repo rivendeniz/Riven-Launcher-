@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-## 2.1.2
-- Pencere köşeleri yuvarlak (Windows 11'de DWM, Windows 10'da pencere bölgesi). Açılış boyutu büyütüldü (çalışma alanının ~%86'sı, en çok 1760x1040). Sol çubuk büyütüldü: düğmeler 58 px, instance sayısı pencere yüksekliğine göre ayarlanır.
-=======
 ## 2.1.5
+- Pencere daha büyük açılır (çalışma alanının ~%94'ü, en çok 1920x1120). Sol çubuk küçültüldü: logo, instance ve alt düğmeler 36 px, çubuk genişliği 68 px.
 - Görev çubuğu / Alt+Tab simgesi: pencere simgesi artık açıkça (WM_SETICON) yeni logoya ayarlanır; eski yeşil R logosu görünmez. Görev çubuğunda eski sabitlenmiş kısayol varsa kaldırıp yeniden sabitleyin.
 - Görev çubuğu / Alt+Tab simgesi: pencere simgesi artık açıkça (WM_SETICON) yeni logoya ayarlanır, uygulama kimliği sabitlenir; eski yeşil R logosu görünmez. Sabitlenmiş eski kısayol varsa görev çubuğundan kaldırıp yeniden sabitleyin.
 - Karşılama / ilk açılış ekranı akıcı: yalnızca transform+opacity animasyonu (blur, blend, backdrop-filter kaldırıldı), ekran açılırken arka plan shader'ı durur, ana sayfa tek seferde ve karşılama bitince çizilir (önceden iki kez çiziliyordu), pencere ekrana göre boyutlanmadan animasyon başlamaz.
 - Pencere köşeleri yuvarlak (Windows 11'de DWM, Windows 10'da pencere bölgesi). Açılış boyutu büyütüldü (çalışma alanının ~%86'sı, en çok 1760x1040). Sol çubuk kompakt (düğmeler 44 px, alçak pencerede 38 px), instance sayısı pencere yüksekliğine göre ayarlanır; pencere ekrana göre küçük açılırsa açılışta bir kere büyütülüp ortalanır.
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 - Otomatik güncelleme tamamen sessiz: kurulum/indirme penceresi açılmaz (`/VERYSILENT`), launcher kendiliğinden kapanıp yeniden açılır.
 - Giriş ekranı kaldırıldı: oyuncu adı bir kere kaydedilince "Kim oynuyor?" ekranı bir daha çıkmaz. Açılışta sadece logo + "RIVEN LAUNCHER" + aurora arka plan kısa süre görünür (tıklayınca geçilir). İlk açılışta aynı ekranda sadece ad kutusu çıkar; ad bilgisayara kaydedilir. Ad sonradan Hesap sayfasından değiştirilebilir.
 

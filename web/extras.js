@@ -716,15 +716,6 @@ function showLogin() {
     return r.json();
   };
   const MINW = 1000, MINH = 660;
-<<<<<<< HEAD
-
-  async function build() {
-    const box = document.getElementById('winctl');
-    if (!box || box.dataset.ready) return;
-    let info;
-    try { info = await call('info'); } catch (_) { return; }
-    if (!info || !info.native) return;      // tarayıcı yedeğinde (pencere yok) düğmeler gösterilmez
-=======
   let resolveWin; window.__winReady = new Promise((r) => { resolveWin = r; });
 
   async function build() {
@@ -733,7 +724,6 @@ function showLogin() {
     let info;
     try { info = await call('info'); } catch (_) { resolveWin(); return; }
     if (!info || !info.native) { resolveWin(); return; }      // tarayıcı yedeğinde (pencere yok) düğmeler gösterilmez
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
     box.dataset.ready = '1';
     document.body.classList.add('native');
     // Windows'ta ekran koordinatı CSS pikselinden farklı olabilir (DPI ölçeği)
@@ -751,8 +741,6 @@ function showLogin() {
       mk('wc-close', 'Kapat', SVG.close, () => call('close', {})));
     box.hidden = false;
 
-<<<<<<< HEAD
-=======
     // Pencere ekrana göre çok küçük açıldıysa (DPI / kayıtlı boyut) bir kere büyüt ve ortala
     try {
       const st0 = await call('bounds');
@@ -770,7 +758,6 @@ function showLogin() {
     } catch (_) { /* yoksay */ }
     resolveWin();
 
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
     // Üst çubuktan sürükleme (WebView2 -webkit-app-region'ı zaten işler; işlemeyen ortamlarda bu yedek çalışır)
     const bar = document.getElementById('topbar');
     if (bar) {

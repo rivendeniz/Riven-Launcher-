@@ -30,8 +30,6 @@ static class WinRound
     }
 }
 
-<<<<<<< HEAD
-=======
 static class WinIcon
 {
     [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr inst, string name, uint type, int cx, int cy, uint flags);
@@ -55,7 +53,6 @@ static class WinIcon
     }
 }
 
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 public static class Program
 {
     delegate object Handler(Match m, Dictionary<string, string> q, JsonObject b);
@@ -83,17 +80,13 @@ public static class Program
             try
             {
                 var wa = win.MainMonitor.WorkArea;
-                w = (int)Math.Min(Math.Clamp(wa.Width * 0.86, 1320, 1760), wa.Width * 0.97);
-                h = (int)Math.Min(Math.Clamp(wa.Height * 0.88, 800, 1040), wa.Height * 0.97);
+                w = (int)Math.Min(Math.Clamp(wa.Width * 0.94, 1400, 1920), wa.Width * 0.98);
+                h = (int)Math.Min(Math.Clamp(wa.Height * 0.94, 840, 1120), wa.Height * 0.98);
             }
             catch { }
             Win = win;
             win.SetTitle(App.Name).SetChromeless(true).SetResizable(true).SetMinSize(1000, 660).SetSize(w, h).Center()
-<<<<<<< HEAD
-               .RegisterWindowCreatedHandler((o, e) => WinRound.Apply(win)).RegisterSizeChangedHandler((o, sz) => WinRound.Apply(win))
-=======
                .RegisterWindowCreatedHandler((o, e) => { WinRound.Apply(win); WinIcon.Apply(win); }).RegisterSizeChangedHandler((o, sz) => WinRound.Apply(win))
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
                .SetIconFile(OperatingSystem.IsWindows() ? Path.Combine(App.Base, "riven.ico") : Path.Combine(App.WebDir, "favicon-512.png"))
                .Load(url).WaitForClose();
         }

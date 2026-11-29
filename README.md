@@ -11,15 +11,9 @@ Android tamamen kaldırıldı. Yalnızca **Windows (Setup.exe)** ve **Linux (.de
 
 ## Derleme
 Gerekenler: .NET 8 SDK, CMake, C++17 derleyici, zlib.
-<<<<<<< HEAD
-- Linux .deb: `packaging/deb/build-deb.sh 2.1.2 amd64`
-- Windows: `.github/workflows/build.yml` (vcpkg zlib + Inno Setup) ya da elle: `cmake -S core -B build/core` → `dotnet publish app -r win-x64 --self-contained` → `packaging/installer.iss`
-- GitHub'da `v2.1.2` gibi bir etiket gönderince her ikisi de üretilir ve release'e eklenir.
-=======
 - Linux .deb: `packaging/deb/build-deb.sh 2.1.5 amd64`
 - Windows: `.github/workflows/build.yml` (vcpkg zlib + Inno Setup) ya da elle: `cmake -S core -B build/core` → `dotnet publish app -r win-x64 --self-contained` → `packaging/installer.iss`
 - GitHub'da `v2.1.5` gibi bir etiket gönderince her ikisi de üretilir ve release'e eklenir.
->>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 
 ## Durum (dürüst not)
 Bu ortamda .NET SDK yoktu: **C# kısmı derlenmedi/çalıştırılmadı**. C++ çekirdek derlendi ve Python (hashlib/uuid) çıktısıyla karşılaştırıldı (SHA-1, çevrimdışı UUID, PNG/skin: doğru).

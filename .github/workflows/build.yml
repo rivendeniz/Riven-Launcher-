@@ -37,7 +37,7 @@ jobs:
         with: { name: deb, path: build/deb/*.deb }
   release:
     needs: [windows, linux-deb]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
