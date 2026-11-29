@@ -263,11 +263,20 @@ async function loadInstances() {
 
 /* Sol çubuk: varsayılan olarak ilk 4 instance görünür; çizgiye basınca hepsi açılır, alttaki menü kayıp kapanır */
 let RAIL_OPEN = false;
+<<<<<<< HEAD
 let RAIL_PREVIEW = Math.max(3, Math.floor((innerHeight - 600) / 70));
 let railResizeT;
 addEventListener('resize', () => {
   clearTimeout(railResizeT);
   railResizeT = setTimeout(() => { const n = Math.max(3, Math.floor((innerHeight - 600) / 70)); if (n !== RAIL_PREVIEW) { RAIL_PREVIEW = n; if (typeof renderRail === 'function' && CACHE && CACHE.instances) renderRail(); } }, 200);
+=======
+const railN = () => Math.min(6, Math.max(2, Math.floor((innerHeight - 440) / 54)));
+let RAIL_PREVIEW = railN();
+let railResizeT;
+addEventListener('resize', () => {
+  clearTimeout(railResizeT);
+  railResizeT = setTimeout(() => { const n = railN(); if (n !== RAIL_PREVIEW) { RAIL_PREVIEW = n; if (typeof renderRail === 'function' && CACHE && CACHE.instances) renderRail(); } }, 200);
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 });
 
 function railInstButtons() {
@@ -277,7 +286,11 @@ function railInstButtons() {
     h('button', { class: 'rail-inst' + (inst.id === activeId ? ' active' : '') + (inst.custom_icon ? ' has-img' : ''),
       title: `${inst.name} • ${inst.mc_version}`, style: `background:${grad(inst.color)}`,
       onclick: () => { location.hash = '#/instance/' + inst.id; } },
+<<<<<<< HEAD
     instanceGlyph(inst, 56), S.running.includes(inst.id) ? h('span', { class: 'live' }) : null));
+=======
+    instanceGlyph(inst, 44), S.running.includes(inst.id) ? h('span', { class: 'live' }) : null));
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 }
 
 function toggleRail() {
@@ -1671,6 +1684,10 @@ async function discordCard() {
   startScene();
   showLogin();
   await instancesReady;
+<<<<<<< HEAD
+=======
+  if (window.__welcomeDone) await window.__welcomeDone;   // karşılama ekranı akıcı oynasın: ana sayfa onun sonunda çizilir
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', () => { api('/bye', { method: 'POST', keepalive: true }).catch(() => {}); });
   schedulePoll();

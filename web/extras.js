@@ -716,6 +716,7 @@ function showLogin() {
     return r.json();
   };
   const MINW = 1000, MINH = 660;
+<<<<<<< HEAD
 
   async function build() {
     const box = document.getElementById('winctl');
@@ -723,6 +724,16 @@ function showLogin() {
     let info;
     try { info = await call('info'); } catch (_) { return; }
     if (!info || !info.native) return;      // tarayıcı yedeğinde (pencere yok) düğmeler gösterilmez
+=======
+  let resolveWin; window.__winReady = new Promise((r) => { resolveWin = r; });
+
+  async function build() {
+    const box = document.getElementById('winctl');
+    if (!box || box.dataset.ready) { resolveWin(); return; }
+    let info;
+    try { info = await call('info'); } catch (_) { resolveWin(); return; }
+    if (!info || !info.native) { resolveWin(); return; }      // tarayıcı yedeğinde (pencere yok) düğmeler gösterilmez
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
     box.dataset.ready = '1';
     document.body.classList.add('native');
     // Windows'ta ekran koordinatı CSS pikselinden farklı olabilir (DPI ölçeği)
@@ -740,6 +751,26 @@ function showLogin() {
       mk('wc-close', 'Kapat', SVG.close, () => call('close', {})));
     box.hidden = false;
 
+<<<<<<< HEAD
+=======
+    // Pencere ekrana göre çok küçük açıldıysa (DPI / kayıtlı boyut) bir kere büyüt ve ortala
+    try {
+      const st0 = await call('bounds');
+      if (!st0.max && st0.w) {
+        const sw = screen.availWidth, sh = screen.availHeight;           // CSS pikseli
+        const cw = Math.round(Math.min(Math.max(sw * 0.86, 1180), 1500, sw * 0.97));
+        const ch = Math.round(Math.min(Math.max(sh * 0.9, 720), 940, sh * 0.97));
+        const tw = Math.round(cw * k), th = Math.round(ch * k);
+        if (st0.w < tw * 0.92 || st0.h < th * 0.92) {
+          const x = Math.round(((screen.availLeft || 0) + (sw - cw) / 2) * k), y = Math.round(((screen.availTop || 0) + (sh - ch) / 2) * k);
+          await call('bounds', { x, y, w: tw, h: th });
+          await new Promise((r) => setTimeout(r, 140));   // pencere yerleşsin, açılış animasyonu zıplamasın
+        }
+      }
+    } catch (_) { /* yoksay */ }
+    resolveWin();
+
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
     // Üst çubuktan sürükleme (WebView2 -webkit-app-region'ı zaten işler; işlemeyen ortamlarda bu yedek çalışır)
     const bar = document.getElementById('topbar');
     if (bar) {

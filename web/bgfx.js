@@ -112,7 +112,11 @@ void main(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('mob');
   if (reduce) { draw(performance.now() + 4e4); addEventListener('resize', () => draw(performance.now() + 4e4)); return; }
   // odaktayken akıcı 60 fps, arka plandayken 12 fps, gizliyken durur
+<<<<<<< HEAD
   const loop = (now) => { requestAnimationFrame(loop); if (document.hidden) return; const gap = document.hasFocus() ? 15 : 80; if (now - last < gap) return; last = now; draw(now); };
+=======
+  const loop = (now) => { requestAnimationFrame(loop); if (document.hidden) return; if (last && document.body.classList.contains('splash')) return; const gap = document.hasFocus() ? 15 : 80; if (now - last < gap) return; last = now; draw(now); };
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
   requestAnimationFrame(loop);
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }, false);
 }

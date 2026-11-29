@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* ===== Büyük pencere: sol çubuk ve genel ölçek ===== */
 body:not(.mob) .app { grid-template-columns: 98px 1fr; }
 body:not(.mob) .rail { padding: 20px 0 22px; gap: 14px; border-radius: 32px; }
@@ -16,3 +17,31 @@ body:not(.mob) .rail { padding: 20px 0 22px; gap: 14px; border-radius: 32px; }
 .rail-inst .tile-img { border-radius: inherit; object-fit: cover; }
 .rail-btn svg { width: 24px; height: 24px; }
 .native::after { border-radius: 10px; }
+=======
+/* ===== Sol çubuk: kompakt, pencereye sığar ===== */
+body:not(.mob) .app { grid-template-columns: 84px 1fr; }
+body:not(.mob) .rail { padding: 14px 0 16px; gap: 10px; border-radius: 28px; }
+.rail .logo { width: 50px !important; height: 50px !important; margin-bottom: 2px; }
+.rail-btn, .rail-inst, .rail-add { width: 44px !important; height: 44px !important; }
+.rail-inst { border-radius: 15px; }
+.rail-inst:hover, .rail-inst.active { border-radius: 12px; }
+.rail-add { border-radius: 50%; }
+.rail-sep { width: 30px; }
+.rail-instances { gap: 10px; padding: 2px 0; }
+.rail.expanded .rail-instances { overflow-y: auto; min-height: 0; }
+.rail-toggle { width: 44px; }
+.rail-bottom { gap: 10px; }
+.rail-inst.active::before { left: -19px; }
+.rail-inst .live { width: 12px; height: 12px; }
+.rail-inst .tile-img { border-radius: inherit; object-fit: cover; }
+.rail-btn svg { width: 20px; height: 20px; }
+.native::after { border-radius: 10px; }
+/* alçak pencerede daha da sıkı */
+@media (max-height: 760px) {
+  body:not(.mob) .rail { padding: 10px 0 12px; gap: 8px; }
+  .rail .logo { width: 42px !important; height: 42px !important; }
+  .rail-btn, .rail-inst, .rail-add { width: 38px !important; height: 38px !important; }
+  .rail-instances, .rail-bottom { gap: 8px; }
+  body:not(.mob) .app { grid-template-columns: 74px 1fr; }
+}
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)

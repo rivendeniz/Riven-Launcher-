@@ -30,6 +30,32 @@ static class WinRound
     }
 }
 
+<<<<<<< HEAD
+=======
+static class WinIcon
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr inst, string name, uint type, int cx, int cy, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+    // Görev çubuğu / Alt+Tab simgesi: çerçevesiz pencerede Photino'nun simgesi bazen uygulanmıyor, bu yüzden WM_SETICON ile açıkça verilir.
+    public static void Apply(PhotinoWindow w)
+    {
+        if (!OperatingSystem.IsWindows() || w == null) return;
+        try
+        {
+            var h = w.WindowHandle; if (h == IntPtr.Zero) return;
+            var f = Path.Combine(App.Base, "riven.ico"); if (!File.Exists(f)) return;
+            const uint IMAGE_ICON = 1, LR_LOADFROMFILE = 0x10;
+            var big = LoadImage(IntPtr.Zero, f, IMAGE_ICON, GetSystemMetrics(11), GetSystemMetrics(12), LR_LOADFROMFILE);   // SM_CXICON / SM_CYICON
+            var small = LoadImage(IntPtr.Zero, f, IMAGE_ICON, GetSystemMetrics(49), GetSystemMetrics(50), LR_LOADFROMFILE); // SM_CXSMICON / SM_CYSMICON
+            if (big != IntPtr.Zero) { SendMessage(h, 0x80, (IntPtr)1, big); }   // WM_SETICON, ICON_BIG
+            if (small != IntPtr.Zero) { SendMessage(h, 0x80, IntPtr.Zero, small); } // ICON_SMALL
+        }
+        catch { }
+    }
+}
+
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 public static class Program
 {
     delegate object Handler(Match m, Dictionary<string, string> q, JsonObject b);
@@ -63,7 +89,11 @@ public static class Program
             catch { }
             Win = win;
             win.SetTitle(App.Name).SetChromeless(true).SetResizable(true).SetMinSize(1000, 660).SetSize(w, h).Center()
+<<<<<<< HEAD
                .RegisterWindowCreatedHandler((o, e) => WinRound.Apply(win)).RegisterSizeChangedHandler((o, sz) => WinRound.Apply(win))
+=======
+               .RegisterWindowCreatedHandler((o, e) => { WinRound.Apply(win); WinIcon.Apply(win); }).RegisterSizeChangedHandler((o, sz) => WinRound.Apply(win))
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
                .SetIconFile(OperatingSystem.IsWindows() ? Path.Combine(App.Base, "riven.ico") : Path.Combine(App.WebDir, "favicon-512.png"))
                .Load(url).WaitForClose();
         }

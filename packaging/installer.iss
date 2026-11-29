@@ -1,6 +1,12 @@
+<<<<<<< HEAD
 ; Inno Setup: Windows kurulum paketi (C# + C++ surumu). ISCC /DAppVersion=2.1.2 packaging\installer.iss
 #ifndef AppVersion
   #define AppVersion "2.1.2"
+=======
+; Inno Setup: Windows kurulum paketi (C# + C++ surumu). ISCC /DAppVersion=2.1.5 packaging\installer.iss
+#ifndef AppVersion
+  #define AppVersion "2.1.5"
+>>>>>>> cb51ee9 (LiquidGlassRiven 2.1.5 zor)
 #endif
 [Setup]
 AppName=Riven Launcher
