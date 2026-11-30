@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Riven;
 
-// Minecraft servers.dat is a gzip-compressed NBT compound stored per game directory.
+// Minecraft servers.dat is a plain NBT compound stored per game directory.
 public static class ServerList
 {
     public const string LunexName = "Lunex Vanilla";
@@ -89,9 +89,22 @@ public static class ServerList
         if (!File.Exists(path)) return EmptyRoot();
         try
         {
-            using var fs = File.OpenRead(path); using var gz = new GZipStream(fs, CompressionMode.Decompress); using var ms = new MemoryStream();
-            var buffer = new byte[8192]; int n;
-            while ((n = gz.Read(buffer)) > 0) { if (ms.Length + n > MaxDatBytes) throw new ApiError("Minecraft sunucu listesi beklenenden büyük."); ms.Write(buffer, 0, n); }
+            using var fs = File.OpenRead(path);
+            if (fs.Length > MaxDatBytes) throw new ApiError("Minecraft sunucu listesi beklenenden büyük.");
+            using var ms = new MemoryStream();
+            // Accept gzip too, since older launcher builds wrote servers.dat that way.
+            if (fs.Length >= 2 && fs.ReadByte() == 0x1f && fs.ReadByte() == 0x8b)
+            {
+                fs.Position = 0;
+                using var gz = new GZipStream(fs, CompressionMode.Decompress);
+                var buffer = new byte[8192]; int n;
+                while ((n = gz.Read(buffer)) > 0) { if (ms.Length + n > MaxDatBytes) throw new ApiError("Minecraft sunucu listesi beklenenden büyük."); ms.Write(buffer, 0, n); }
+            }
+            else
+            {
+                fs.Position = 0;
+                fs.CopyTo(ms);
+            }
             ms.Position = 0; using var r = new BinaryReader(ms, Encoding.UTF8, true); var type = r.ReadByte(); if (type != 10) throw new ApiError("Minecraft sunucu listesi bozuk.");
             var root = new Tag(type, ReadString(r), ReadPayload(r, type, 0));
             if (ms.Position != ms.Length) throw new ApiError("Minecraft sunucu listesi geçersiz veri içeriyor.");
@@ -135,7 +148,7 @@ public static class ServerList
         Directory.CreateDirectory(Path.GetDirectoryName(path)); var tmp = path + ".tmp";
         try
         {
-            using (var fs = File.Create(tmp)) using (var gz = new GZipStream(fs, CompressionLevel.Optimal)) using (var w = new BinaryWriter(gz, Encoding.UTF8, true))
+            using (var fs = File.Create(tmp)) using (var w = new BinaryWriter(fs, Encoding.UTF8, true))
             { w.Write((byte)10); WriteString(w, root.Name); WritePayload(w, 10, root.Value); }
             File.Move(tmp, path, true);
         }
