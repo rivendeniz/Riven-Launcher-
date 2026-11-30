@@ -56,7 +56,7 @@ public static class Native
 
 public static class App
 {
-    public const string Name = "Riven Launcher", Version = "2.3.8", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.3.8 (kisisel kullanim)";
+    public const string Name = "Riven Launcher", Version = "2.3.9", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.3.9 (kisisel kullanim)";
     public const string UpdateRepo = "rivendeniz/Riven-Launcher-";
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".riven");
     public static readonly string InstancesDir = Path.Combine(Home, "instances"), ConfigFile = Path.Combine(Home, "config.json"), InstancesFile = Path.Combine(Home, "instances.json");

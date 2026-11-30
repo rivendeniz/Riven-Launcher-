@@ -1,3 +1,8 @@
+## 2.3.9
+- Mod açıklama sayfasındaki proje kimliği uyuşmazlığı düzeltildi; Modrinth ve CurseForge ayrıntıları doğru açılır.
+- CurseForge modpack kurulumu dosya bilgilerini toplu alır; arşiv ve mod indirme aşamaları ilerleme mesajı gösterir.
+- Minecraft sunucu listesi seçili instance'ın `servers.dat` dosyasındaki kayıtları gösterir; düz ve gzip NBT biçimleri desteklenir.
+
 ## 2.3.8
 - Modrinth / CurseForge arama sonuçlarında boş sayısal alanlar güvenli biçimde ele alınıyor.
 - JSON yazımı ve API yanıtları .NET 8 serializer resolver ayarıyla sabitlendi; boş CurseForge kimlikleri açıklayıcı hata veriyor.
