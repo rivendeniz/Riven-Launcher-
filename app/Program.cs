@@ -315,8 +315,13 @@ public static class Program
         R("POST", "/account/logout", (m, q, b) => Auth.Logout());
         R("POST", "/account/device-start", (m, q, b) =>
         {
-            if (b.ContainsKey("client_id")) { var c = ((string)b["client_id"] ?? "").Trim(); if (c != "" && !Regex.IsMatch(c, @"^[0-9a-fA-F\-]{36}$")) throw new ApiError("Client id geçersiz."); App.Cfg["client_id"] = c; App.SaveCfg(); }
+            if (b.ContainsKey("client_id") && !Auth.Baked) { var c = ((string)b["client_id"] ?? "").Trim(); if (c != "" && !Regex.IsMatch(c, @"^[0-9a-fA-F\-]{36}$")) throw new ApiError("Client id geçersiz."); App.Cfg["client_id"] = c; App.SaveCfg(); }
             return Auth.DeviceStart();
+        });
+        R("POST", "/account/browser-start", (m, q, b) =>
+        {
+            if (b.ContainsKey("client_id")) { var c = ((string)b["client_id"] ?? "").Trim(); if (c != "" && !Regex.IsMatch(c, @"^[0-9a-fA-F\-]{36}$")) throw new ApiError("Client id geçersiz."); if (!Auth.Baked) { App.Cfg["client_id"] = c; App.SaveCfg(); } }
+            return Auth.BrowserStart();
         });
         R("GET", "/account/device-status", (m, q, b) => new JsonObject { ["status"] = (string)Auth.Device["status"], ["message"] = (string)Auth.Device["message"] });
         R("POST", "/account/device-open", (m, q, b) => { Auth.DeviceOpen(); return Ok(); });

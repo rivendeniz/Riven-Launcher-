@@ -26,7 +26,8 @@ public static class Auth
     {
         try { var raw = File.ReadAllBytes(TokFile); if (OperatingSystem.IsWindows()) raw = ProtectedData.Unprotect(raw, null, DataProtectionScope.CurrentUser); return Encoding.UTF8.GetString(raw); } catch { return null; }
     }
-    public static string ClientId => App.CfgStr("client_id");
+    public static bool Baked => BakedAuth.ClientId != "";
+    public static string ClientId => Baked ? BakedAuth.ClientId : App.CfgStr("client_id");
 
     static JsonNode Form(string url, Dictionary<string, string> d)
     {
@@ -62,7 +63,7 @@ public static class Auth
     {
         ["has_session"] = Account != null, ["name_set"] = Data != null || (App.Cfg.ContainsKey("offline_name") && !string.IsNullOrWhiteSpace(App.CfgStr("offline_name", ""))), ["imported"] = false, ["mode"] = Data != null ? "microsoft" : "offline",
         ["name"] = Data != null ? (string)Data["name"] : App.CfgStr("offline_name", "Player"), ["offline_name"] = App.CfgStr("offline_name", "Player"),
-        ["client_id"] = ClientId, ["client_id_baked"] = false, ["keyring"] = true, ["curseforge"] = !string.IsNullOrEmpty(Content.CfKey())
+        ["client_id"] = Baked ? "" : ClientId, ["client_id_baked"] = Baked, ["keyring"] = true, ["curseforge"] = !string.IsNullOrEmpty(Content.CfKey())
     };
     public static (string user, string uuid, string token) Current()
     {
@@ -84,6 +85,47 @@ public static class Auth
         App.SaveCfg(); return Info();
     }
     public static JsonObject Logout() { Account = null; App.Cfg.Remove("force_offline"); App.SaveCfg(); try { File.Delete(TokFile); } catch { } return Info(); }
+
+    // ---- tarayıcıyla giriş (OAuth2 yetkilendirme kodu + PKCE, localhost yönlendirmesi)
+    static int browserGen;
+    static string B64Url(byte[] b) => Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    public static JsonObject BrowserStart()
+    {
+        if (ClientId == "") throw new ApiError("Önce Azure client id gir (Hesap sayfası).");
+        int gen = ++browserGen; deviceCode = null;
+        var tl = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); tl.Start(); int port = ((System.Net.IPEndPoint)tl.LocalEndpoint).Port; tl.Stop();
+        var redirect = $"http://localhost:{port}/";
+        var l = new System.Net.HttpListener(); l.Prefixes.Add(redirect); l.Start();
+        var verifier = B64Url(RandomNumberGenerator.GetBytes(32)); var state = B64Url(RandomNumberGenerator.GetBytes(16));
+        var challenge = B64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+        var url = MsAuth + "/authorize?client_id=" + Uri.EscapeDataString(ClientId) + "&response_type=code&response_mode=query&redirect_uri=" + Uri.EscapeDataString(redirect)
+            + "&scope=" + Uri.EscapeDataString(Scope) + "&state=" + state + "&code_challenge=" + challenge + "&code_challenge_method=S256&prompt=select_account";
+        Device = new JsonObject { ["status"] = "pending", ["message"] = "", ["uri"] = url };
+        Task.Run(() => BrowserWait(l, gen, redirect, verifier, state));
+        App.OpenUrl(url);
+        return new JsonObject { ["uri"] = url, ["expires_in"] = 300 };
+    }
+    static void BrowserWait(System.Net.HttpListener l, int gen, string redirect, string verifier, string state)
+    {
+        try
+        {
+            var t = l.GetContextAsync();
+            if (!t.Wait(TimeSpan.FromMinutes(5))) { if (gen == browserGen) { Device["status"] = "error"; Device["message"] = "Giriş süresi doldu."; } return; }
+            var ctx = t.Result; var q = System.Web.HttpUtility.ParseQueryString(ctx.Request.Url.Query);
+            string code = q["code"], err = q["error_description"] ?? q["error"];
+            bool good = code != null && q["state"] == state && gen == browserGen;
+            var html = Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>Riven Launcher</title><body style=\"font-family:system-ui;background:#0b1020;color:#e8eefc;display:grid;place-items:center;height:100vh;margin:0\"><div style=\"text-align:center\"><h2>" + (good ? "Giriş tamamlandı" : "Giriş başarısız") + "</h2><p>Bu sekmeyi kapatıp Riven Launcher'a dönebilirsin.</p></div>");
+            ctx.Response.ContentType = "text/html; charset=utf-8"; ctx.Response.ContentLength64 = html.Length; ctx.Response.OutputStream.Write(html); ctx.Response.Close();
+            if (gen != browserGen) return;
+            if (!good) { Device["status"] = "error"; Device["message"] = err ?? "Giriş iptal edildi."; return; }
+            var tok = Form(MsAuth + "/token", new() { ["client_id"] = ClientId, ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = redirect, ["code_verifier"] = verifier, ["scope"] = Scope });
+            if (tok["access_token"] == null) { Device["status"] = "error"; Device["message"] = (string)tok["error_description"] ?? "Token alınamadı."; return; }
+            Set(Chain((string)tok["access_token"], (string)tok["refresh_token"])); App.Cfg.Remove("force_offline"); App.SaveCfg();
+            Device["status"] = "ok"; Device["message"] = (string)Account["name"]; Skins.SyncAsync();
+        }
+        catch (Exception e) { if (gen == browserGen) { Device["status"] = "error"; Device["message"] = e.Message; } }
+        finally { try { l.Close(); } catch { } }
+    }
 
     // ---- cihaz kodu
     public static JsonObject DeviceStart()

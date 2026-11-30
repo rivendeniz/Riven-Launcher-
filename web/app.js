@@ -1543,11 +1543,11 @@ async function pageAccount() {
       } catch (e) { msg.textContent = e.message; return; }
       timer = setTimeout(watch, 2000);
     }
-    const start = h('button', { class: 'btn primary', style: 'align-self:flex-start', onclick: async () => {
+    const startDevice = h('button', { class: 'btn primary', style: 'align-self:flex-start', onclick: async () => {
       try {
         const r = await api('/account/device-start', { method: 'POST', body: { client_id: cid ? cid.value : '' } });
         codeBox.replaceChildren(
-          h('div', { class: 'muted' }, 'Açılan sayfada bu kodu gir ve Microsoft hesabınla giriş yap:'),
+          h('div', { class: 'muted' }, `Açılan ${r.display_uri} sayfasında bu kodu gir ve Microsoft hesabınla giriş yap:`),
           h('div', { class: 'devcode' }, r.user_code),
           h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
             h('button', { class: 'btn small', onclick: () => {
@@ -1561,22 +1561,13 @@ async function pageAccount() {
         msg.textContent = 'Giriş bekleniyor…';
         clearTimeout(timer);
         watch();
+        api('/account/device-open', { method: 'POST' }).catch(() => {});
       } catch (e) { toast(e.message, 'error'); }
     } }, 'Microsoft ile giriş yap');
-    official = h('div', { class: 'panel form' }, h('h3', { class: 'section-title' }, 'Premium (resmi launcher)'),
-      h('p', { class: 'muted', style: 'margin:0' }, a.has_session
-        ? 'Premium oturumun hazır. Tek tıkla premium\'a dönebilirsin.'
-        : 'Bu bilgisayardaki resmi Minecraft launcher\'ın oturumunu aktarır. Token yalnızca bellekte tutulur, hiçbir yere kaydedilmez veya paylaşılmaz. Yaklaşık 24 saat geçerlidir; süre dolunca resmi launcher\'ı açıp tekrar bas.'),
-      h('button', { class: 'btn primary', style: 'align-self:flex-start', onclick: async () => {
-        try {
-          S.account = await api('/account/mode', { method: 'POST', body: { mode: 'premium' } });
-          toast(`Premium: ${S.account.name}`); route();
-        } catch (e) { toast(e.message, 'error'); }
-      } }, a.has_session ? 'Premium\'a geç' : 'Resmi launcher\'dan aktar'));
     ms = h('div', { class: 'panel form' }, h('h3', { class: 'section-title' }, 'Microsoft ile giriş'),
       h('div', { class: 'notice', style: 'margin:0' },
-        'Premium sunuculara girmek için gerekir. Giriş, bir kod yazarak yapılır (adres yapıştırmak yok). Ama Minecraft API\'sini kullanabilmesi için Azure uygulamanın Microsoft tarafından onaylanmış olması gerekir (form: aka.ms/mce-reviewappid). Onay gelene kadar giriş "AzureAppNotPermitted" hatası verir. Çevrimdışı mod buna gerek duymaz.'),
-      cid ? h('label', {}, 'Client ID', cid) : null, start, codeBox, msg);
+        'Premium sunuculara girmek için gerekir. Düğmeye basınca launcher bir giriş kodu verir; açılan microsoft.com/link sayfasına kodu yazıp kendi Microsoft/Minecraft hesabınla giriş yap. Giriş bitince launcher kendiliğinden devam eder.'),
+      cid ? h('label', {}, 'Client ID', cid) : null, startDevice, codeBox, msg);
   }
 
   const skins = await skinSection(a);
@@ -1640,7 +1631,6 @@ async function friendsCard() {
 
 async function discordCard() {
   const d = await api('/discord');
-  const cid = h('input', { class: 'input', value: d.client_id, placeholder: 'Discord Application ID (sadece rakam)' });
   const enabled = h('input', { type: 'checkbox', checked: d.enabled });
   const showName = h('input', { type: 'checkbox', checked: d.show_name });
   const row = 'flex-direction:row;align-items:center;gap:10px;font-weight:400;color:var(--text)';
@@ -1648,14 +1638,13 @@ async function discordCard() {
     : h('span', { class: 'chip' }, d.error || 'Bağlı değil');
   return h('div', { class: 'panel form' }, h('h3', { class: 'section-title' }, 'Discord durumu'),
     h('p', { class: 'muted', style: 'margin:0;line-height:1.5' },
-      'Profilinde "Riven Launcher oynuyor" ve hangi instance\'ta olduğun görünür. Kurulum (bir kere): discord.com/developers/applications → New Application → adı "Riven Launcher" yap → "Application ID"yi kopyalayıp aşağı yapıştır. İstersen Rich Presence → Art Assets bölümüne zip\'teki discord_logo.png dosyasını "riven" adıyla yükle. Discord masaüstü uygulaması açık olmalı.'),
-    h('label', {}, 'Application ID', cid),
+      'Profilinde "Riven Launcher oynuyor" ve hangi instance\'ta olduğun görünür. Discord uygulaması açıkken kendiliğinden bağlanır.'),
     h('label', { style: row }, enabled, 'Discord\'da göster'),
     h('label', { style: row }, showName, 'Instance adını göster (kapalıysa sadece "Minecraft oynuyor")'),
     h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' },
       h('button', { class: 'btn primary', onclick: async () => {
         try {
-          await api('/discord', { method: 'POST', body: { client_id: cid.value, enabled: enabled.checked, show_name: showName.checked } });
+          await api('/discord', { method: 'POST', body: { enabled: enabled.checked, show_name: showName.checked } });
           toast('Kaydedildi, Discord\'a bağlanılıyor…');
           setTimeout(() => { if (currentRoute.name === 'account') route(); }, 4500);
         } catch (e) { toast(e.message, 'error'); }

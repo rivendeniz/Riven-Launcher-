@@ -222,14 +222,14 @@ public static class Friends
 // ---- Discord Rich Presence (IPC)
 public static class Discord
 {
+    const string AppId = "1565020555407659108";   // Discord uygulama kimliği (sabit, kullanıcı girmez)
     public static bool Connected; public static string Error = "";
     static Stream pipe; static string connectedId;
-    public static JsonObject Cfg() { var d = App.Cfg["discord"] as JsonObject ?? new(); return new JsonObject { ["enabled"] = (bool?)d["enabled"] ?? true, ["client_id"] = (string)d["client_id"] ?? "", ["show_name"] = (bool?)d["show_name"] ?? true }; }
+    public static JsonObject Cfg() { var d = App.Cfg["discord"] as JsonObject ?? new(); return new JsonObject { ["enabled"] = (bool?)d["enabled"] ?? true, ["client_id"] = AppId, ["show_name"] = (bool?)d["show_name"] ?? true }; }
     public static JsonObject Status() { var c = Cfg(); c["connected"] = Connected; c["error"] = Error; return c; }
     public static JsonObject Set(JsonObject b)
     {
         var d = Cfg(); foreach (var k in new[] { "enabled", "show_name" }) if (b.ContainsKey(k)) d[k] = (bool)b[k];
-        if (b.ContainsKey("client_id")) { var c = ((string)b["client_id"] ?? "").Trim(); if (c != "" && !Regex.IsMatch(c, @"^\d{15,25}$")) throw new ApiError("Discord uygulama kimliği 15-25 haneli bir sayı olmalı."); d["client_id"] = c; }
         d.Remove("connected"); d.Remove("error"); App.Cfg["discord"] = d; App.SaveCfg(); Close(); return Status();
     }
     static void Close() { try { pipe?.Dispose(); } catch { } pipe = null; Connected = false; }
