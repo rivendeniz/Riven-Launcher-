@@ -168,7 +168,7 @@ public static class Program
         }
         catch (Exception e) { App.Log("Sunucu hatası: " + e.Message); try { c.Response.Abort(); } catch { } }
     }
-    static JsonNode JsonSerialize(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+    static JsonNode JsonSerialize(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o, App.JsonOptions);
     static void SendFile(HttpListenerContext c, string f)
     {
         var fi = new FileInfo(f); long start = 0, end = fi.Length - 1; int code = 200; var rg = c.Request.Headers["Range"];
