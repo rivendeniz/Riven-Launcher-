@@ -1,4 +1,4 @@
-## 2.3.6
+## 2.3.7
 - Lunex Vanilla önerilen sunucu alanı ve sunucu adresini kopyalama düğmesi eklendi.
 - Modrinth `.mrpack` ve CurseForge modpack kurulumu Fabric / Forge desteğiyle genişletildi.
 - Instance ekranına Minecraft sunucu listesi eklendi; Lunex Vanilla listene kaydedilebilir veya 1.21.11 instance'ından doğrudan açılabilir.
