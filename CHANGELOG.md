@@ -1,11 +1,13 @@
+## 2.3.0
+- Microsoft girişi: Client ID derlemeye gömülü (`app/ClientId.cs`). Kullanıcı Azure Client ID girmez, Hesap sayfasında kutu çıkmaz; sadece "Microsoft ile giriş yap" der. GitHub Actions'ta `MS_CLIENT_ID` secret'ı tanımlıysa derleme sırasında bu değer kullanılır.
+- Microsoft girişi kodla: "Microsoft ile giriş yap" düğmesi launcher'da bir kod gösterir, microsoft.com/link otomatik açılır, kod girilip giriş bitince launcher kendiliğinden devam eder (cihaz kodu akışı; yönlendirme adresi ya da ek Azure ayarı gerekmez).
+- "Premium (resmi launcher)" kartı kaldırıldı. Discord durumu artık sabit uygulama kimliğiyle çalışır: Application ID kutusu ve kurulum yazısı kalktı, sadece aç/kapat seçenekleri var.
+
 ## 2.2.5
 - Pencere daha büyük açılır (çalışma alanının ~%94'ü, en çok 1920x1120). Sol çubuk yeniden boyutlandırıldı: logo 64 px, instance ve alt düğmeler 50 px, çubuk genişliği 88 px; varsayılan renkler turkuaz.
 - Görev çubuğu / Alt+Tab simgesi: pencere simgesi artık açıkça (WM_SETICON) yeni logoya ayarlanır; eski yeşil R logosu görünmez. Görev çubuğunda eski sabitlenmiş kısayol varsa kaldırıp yeniden sabitleyin.
 - Yayın (release) işi: Linux .deb derlemesi hata verse bile Windows kurulum dosyası release'e eklenir.
 - Sol üstteki logoya tıklayınca / üstüne gelince çıkan kare gölge ve odak halkası kaldırıldı.
-- Microsoft girişi: Client ID derlemeye gömülü (`app/ClientId.cs`). Kullanıcı Azure Client ID girmez, Hesap sayfasında kutu çıkmaz; sadece "Microsoft ile giriş yap" der. GitHub Actions'ta `MS_CLIENT_ID` secret'ı tanımlıysa derleme sırasında bu değer kullanılır.
-- Microsoft girişi kodla: "Microsoft ile giriş yap" düğmesi launcher'da bir kod gösterir, microsoft.com/link otomatik açılır, kod girilip giriş bitince launcher kendiliğinden devam eder (cihaz kodu akışı; yönlendirme adresi ya da ek Azure ayarı gerekmez).
-- "Premium (resmi launcher)" kartı kaldırıldı. Discord durumu artık sabit uygulama kimliğiyle çalışır: Application ID kutusu ve kurulum yazısı kalktı, sadece aç/kapat seçenekleri var.
 
 ## 2.1.5
 - Karşılama / ilk açılış ekranı akıcı: yalnızca transform+opacity animasyonu (blur, blend, backdrop-filter kaldırıldı), ekran açılırken arka plan shader'ı durur, ana sayfa tek seferde ve karşılama bitince çizilir (önceden iki kez çiziliyordu), pencere ekrana göre boyutlanmadan animasyon başlamaz.
