@@ -1,6 +1,6 @@
-; Inno Setup: Windows kurulum paketi (C# + C++ surumu). ISCC /DAppVersion=2.3.9 packaging\installer.iss
+; Inno Setup: Windows kurulum paketi (C# + C++ surumu). ISCC /DAppVersion=2.3.10 packaging\installer.iss
 #ifndef AppVersion
-  #define AppVersion "2.3.9"
+  #define AppVersion "2.3.10"
 #endif
 [Setup]
 AppName=Riven Launcher

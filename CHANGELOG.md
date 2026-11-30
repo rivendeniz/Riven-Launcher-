@@ -1,3 +1,6 @@
+## 2.3.10
+- Mod/proje ayrıntı sayfasına uyumlu sürüm listeleri, galeri ve kurulu sürüm bilgisi eklendi; eksik API alanlarının arayüzü çökertmesi önlendi.
+
 ## 2.3.9
 - Mod açıklama sayfasındaki proje kimliği uyuşmazlığı düzeltildi; Modrinth ve CurseForge ayrıntıları doğru açılır.
 - CurseForge modpack kurulumu dosya bilgilerini toplu alır; arşiv ve mod indirme aşamaları ilerleme mesajı gösterir.

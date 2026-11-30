@@ -1281,6 +1281,8 @@ async function pageProject(arg, q) {
   B.cf = await cfCheck;
   if (!B.cf.configured) return [h('button', { class: 'btn small', onclick: () => { location.hash = '#/browse?source=curseforge'; } }, icon('back', 15), 'Geri'), cfSetupPanel()];
   const info = await infoReq;
+  info.versions = Array.isArray(info.versions) ? info.versions : [];
+  info.gallery = Array.isArray(info.gallery) ? info.gallery : [];
   const key = `${source}:${id}`;
   if (key !== projKey) { projKey = key; projTab = 'desc'; }
   const inst = instances.find((i) => i.id === instId);

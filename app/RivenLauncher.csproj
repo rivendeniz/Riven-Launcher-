@@ -6,9 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>RivenLauncher</AssemblyName>
     <RootNamespace>Riven</RootNamespace>
-    <Version>2.3.9</Version>
-    <AssemblyVersion>2.3.9.0</AssemblyVersion>
-    <FileVersion>2.3.9.0</FileVersion>
+    <Version>2.3.10</Version>
+    <AssemblyVersion>2.3.10.0</AssemblyVersion>
+    <FileVersion>2.3.10.0</FileVersion>
     <ApplicationIcon>../riven.ico</ApplicationIcon>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

@@ -186,12 +186,71 @@ public static class Content
         return new JsonObject { ["installed"] = done, ["skipped"] = false, ["manual"] = new JsonArray() };
     }
 
-    public static JsonObject ProjectInfo(string source, string pid, string ptype)
+    public static JsonObject ProjectInfo(string source, string pid, string ptype, JsonObject inst = null)
     {
-        if (source == "curseforge") { var m = CfGet($"/mods/{CfId(pid)}")["data"]; return new JsonObject { ["type"] = ptype, ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "", ["description"] = (string)m["summary"], ["downloads"] = Number(m["downloadCount"]), ["icon"] = (string)m["logo"]?["url"], ["url"] = (string)m["links"]?["websiteUrl"] }; }
-        var p = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}"); var team = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}/members");
-        return new JsonObject { ["type"] = ptype, ["title"] = (string)p["title"], ["author"] = (string)team.AsArray().FirstOrDefault(x => (string)x["role"] == "Owner")?["user"]?["username"] ?? "", ["description"] = (string)p["description"], ["body"] = (string)p["body"],
-            ["downloads"] = Number(p["downloads"]), ["followers"] = Number(p["followers"]), ["icon"] = CdnIcon(p["icon_url"]), ["url"] = $"https://modrinth.com/{ptype}/{(string)p["slug"]}", ["categories"] = p["categories"]?.DeepClone() };
+        var versions = new JsonArray(); var gallery = new JsonArray(); JsonObject result;
+        if (source == "curseforge")
+        {
+            var modId = CfId(pid); var m = CfGet($"/mods/{modId}")["data"] as JsonObject ?? new();
+            gallery = new JsonArray(((m["screenshots"] as JsonArray) ?? new()).Select(s => (string)s?["url"])
+                .Where(u => Uri.TryCreate(u, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps).Select(u => (JsonNode)JsonValue.Create(u)).ToArray());
+            if (inst != null && ptype is "mod" or "resourcepack" or "shader")
+            {
+                var q = $"/mods/{modId}/files?pageSize=50&index=0&sortField=3&sortOrder=desc&gameVersion={Uri.EscapeDataString((string)inst["mc_version"] ?? "")}";
+                if (ptype == "mod") q += $"&modLoaderType={(ModLoader(inst) == "forge" ? 1 : 4)}";
+                foreach (var f in (CfGet(q)["data"] as JsonArray) ?? new())
+                {
+                    var releaseType = Number(f?["releaseType"], 1);
+                    versions.Add(new JsonObject { ["id"] = Number(f?["id"]).ToString(CultureInfo.InvariantCulture),
+                        ["name"] = (string)f?["displayName"] ?? (string)f?["fileName"] ?? "", ["number"] = (string)f?["displayName"] ?? "",
+                        ["type"] = releaseType == 3 ? "alpha" : releaseType == 2 ? "beta" : "release",
+                        ["mc"] = new JsonArray(((f?["gameVersions"] as JsonArray) ?? new()).Select(v => (JsonNode)v?.DeepClone()).ToArray()),
+                        ["date"] = (string)f?["fileDate"], ["filename"] = (string)f?["fileName"] });
+                }
+            }
+            result = new JsonObject { ["type"] = ptype, ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "",
+                ["description"] = (string)m["summary"], ["downloads"] = Number(m["downloadCount"]), ["icon"] = (string)m["logo"]?["url"],
+                ["url"] = (string)m["links"]?["websiteUrl"], ["versions"] = versions, ["gallery"] = gallery };
+        }
+        else
+        {
+            var p = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}") as JsonObject ?? new();
+            var team = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}/members") as JsonArray ?? new();
+            gallery = new JsonArray(((p["gallery"] as JsonArray) ?? new()).Select(s => (string)s?["url"])
+                .Where(u => Uri.TryCreate(u, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps).Select(u => (JsonNode)JsonValue.Create(u)).ToArray());
+            if (inst != null && ptype is "mod" or "resourcepack" or "shader")
+            {
+                var filters = new List<string> { $"game_versions={Uri.EscapeDataString(new JsonArray((string)inst["mc_version"]).ToJsonString())}" };
+                if (ptype == "mod") filters.Add($"loaders={Uri.EscapeDataString(new JsonArray(ModLoader(inst) ?? "fabric").ToJsonString())}");
+                var versionsUrl = $"{MR}/project/{Uri.EscapeDataString(pid)}/version?" + string.Join("&", filters);
+                foreach (var v in (Net.Json(versionsUrl) as JsonArray ?? new()).Take(100))
+                {
+                    var file = (v?["files"] as JsonArray)?.FirstOrDefault(x => (bool?)x?["primary"] == true) ?? v?["files"]?[0];
+                    versions.Add(new JsonObject { ["id"] = (string)v?["id"], ["name"] = (string)v?["name"] ?? (string)v?["version_number"],
+                        ["number"] = (string)v?["version_number"], ["type"] = (string)v?["version_type"] ?? "release",
+                        ["mc"] = v?["game_versions"]?.DeepClone(), ["date"] = (string)v?["date_published"], ["filename"] = (string)file?["filename"] });
+                }
+            }
+            result = new JsonObject { ["type"] = ptype, ["title"] = (string)p["title"],
+                ["author"] = (string)team.FirstOrDefault(x => (string)x?["role"] == "Owner")?["user"]?["username"] ?? "",
+                ["description"] = (string)p["description"], ["body"] = (string)p["body"], ["downloads"] = Number(p["downloads"]),
+                ["followers"] = Number(p["followers"]), ["icon"] = CdnIcon(p["icon_url"]), ["url"] = $"https://modrinth.com/{ptype}/{(string)p["slug"]}",
+                ["categories"] = p["categories"]?.DeepClone(), ["versions"] = versions, ["gallery"] = gallery };
+        }
+
+        JsonObject installed = null;
+        if (inst != null && ptype is "mod" or "resourcepack" or "shader")
+        {
+            var ctype = Key(ptype); var projectId = source == "curseforge" ? "cf:" + pid : pid;
+            var entry = LoadIndex(inst).FirstOrDefault(kv => kv.Key.StartsWith(ctype + "/", StringComparison.Ordinal) && (string)kv.Value?["project_id"] == projectId);
+            if (entry.Key != null)
+            {
+                var filename = entry.Key[(ctype.Length + 1)..];
+                installed = new JsonObject { ["filename"] = filename, ["version"] = (string)entry.Value?["version"],
+                    ["version_id"] = (string)entry.Value?["version_id"], ["enabled"] = File.Exists(ContentFile(inst, ctype, filename)) };
+            }
+        }
+        result["installed"] = installed; return result;
     }
 
     // ---- CurseForge (API anahtari gerekir)
