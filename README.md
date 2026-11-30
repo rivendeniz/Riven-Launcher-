@@ -22,7 +22,7 @@ Bu ortamda .NET SDK yoktu: **C# kısmı derlenmedi/çalıştırılmadı**. C++ �
 Python'dan birebir taşınmayanlar / sadeleştirilenler:
 - Oyun içi Riven teması: `riven_ui.py`'nin renk/cam/HUD'ı dinamik üreten kısmı taşınmadı; hazır `riven_pack/day|night` klasörleri zip'lenip kullanılır (vurgu rengi/cam ayarı kaydedilir ama pakete işlenmez).
 - Resmi launcher oturumunu içe aktarma (`imported`) yok; yalnızca cihaz kodu girişi + çevrimdışı.
-- CurseForge: arama + kurulum var; CurseForge modpack (manifest.json) kurulumu yok (Modrinth .mrpack var).
+- Modpack: Modrinth `.mrpack` ve CurseForge `manifest.json` paketleri Fabric / Forge olarak kurulabilir. Yayıncı indirme iznini kapattığı CurseForge mod dosyaları, kurulum özetinde elle indirme bağlantısıyla gösterilir. Quilt / NeoForge henüz desteklenmiyor.
 - OptiFine (1.8–1.13) ve Forge kurulumu yeniden yazıldı, gerçek sürümlerle test edilmedi.
 - `/diagnose`, `/project/info` ve dünya listesi dönüş alanları tahmin edildi; arayüzde eksik alan görürsen söyle.
 - Refresh token: Windows'ta DPAPI, Linux'ta 0600 dosya (keyring yok).

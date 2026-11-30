@@ -63,6 +63,8 @@ const ICONS = {
   gamepad: '<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.8" r="1" fill="currentColor" stroke="none"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>',
 };
 const INSTANCE_ICONS = {
   diamond: '<path d="M12 3L19 9L12 21L5 9Z"/><path d="M5 9H19M9 3L12 9L15 3" stroke-width="1.4"/>',
@@ -427,6 +429,25 @@ async function pageHome() {
   const nodes = [h('header', { class: 'page-head' },
     h('div', {}, h('h1', {}, `Merhaba, ${S.account.name}`), h('p', { class: 'sub' }, 'Bugün hangi dünyaya dalıyoruz?')),
     h('button', { class: 'btn primary', onclick: newInstanceModal }, icon('plus', 18), 'Yeni instance'))];
+
+  nodes.push(h('section', { class: 'panel lunex-card' },
+    h('div', { class: 'lunex-art', 'aria-hidden': 'true' },
+      h('span', { class: 'lunex-orbit orbit-one' }), h('span', { class: 'lunex-orbit orbit-two' }),
+      h('span', { class: 'lunex-glyph' }, '✦')),
+    h('div', { class: 'lunex-copy' },
+      h('div', { class: 'lunex-kicker' }, h('span', { class: 'lunex-live' }), 'ÖNERİLEN SUNUCU  ·  RIVEN PARTNERİ'),
+      h('h2', {}, 'Lunex Vanilla'),
+      h('p', {}, 'Topluluğa katıl, macerana birlikte devam et.'),
+      h('div', { class: 'lunex-meta' }, h('span', {}, icon('globe', 15), 'Minecraft Java'),
+        h('span', {}, icon('shield', 15), 'Vanilla deneyimi'))),
+    h('div', { class: 'lunex-actions' },
+      h('div', { class: 'lunex-address' }, h('span', {}, 'SUNUCU ADRESİ'), h('code', {}, 'lunexvanilla.com')),
+      h('div', { class: 'lunex-buttons' },
+        h('button', { class: 'btn primary', onclick: async () => {
+          try { await navigator.clipboard.writeText('lunexvanilla.com'); toast('Sunucu adresi kopyalandı'); }
+          catch (_) { openModal('Lunex Vanilla', h('div', { class: 'notice' }, 'Sunucu adresi: lunexvanilla.com'), [{ label: 'Kapat', fn: (c) => c() }]); }
+        } }, icon('copy', 16), 'Adresi kopyala'),
+        h('button', { class: 'btn', onclick: () => openExternal('https://lunexvanilla.com') }, 'Sunucu sayfası', icon('external', 15))))));
 
   if (!instances.length) {
     nodes.push(h('div', { class: 'panel empty' }, h('div', { class: 'empty-orb' }, icon('plus', 34)),
@@ -848,11 +869,11 @@ function modpackModal(hit, source) {
   openModal(`${hit.title}`, h('div', { class: 'form-col' },
     h('p', { class: 'muted', style: 'margin:0;line-height:1.55' },
       `Paket (${SOURCES[source]}) yeni bir instance olarak kurulur: Minecraft sürümü, modlar ve ayarlar otomatik hazırlanır. ` +
-      'Dosya sayısına göre birkaç dakika sürebilir. Şimdilik yalnızca Fabric paketleri desteklenir.'),
+      'Fabric ve Forge paketleri desteklenir. Bazı CurseForge dosyaları yayıncı izni gerektirirse elle indirme bağlantısı gösterilir.'),
     h('label', { class: 'lbl' }, 'Instance adı', name)),
   [{ label: 'Vazgeç', fn: (c) => c() }, { label: 'Paketi kur', cls: 'primary', fn: async (c) => {
     try {
-      await api('/modpack/install', { method: 'POST', body: { source, project_id: hit.project_id, name: name.value } });
+      await api('/modpack/install', { method: 'POST', body: { source, project_id: hit.project_id, name: name.value, mc_version: B.mc } });
       c(); watchJob();
     } catch (e) { toast(e.message, 'error'); }
   } }]);

@@ -303,7 +303,7 @@ public static class Program
             lock (installLock) return (string)b["source"] == "curseforge" ? Content.CfInstall(i, t, (string)b["project_id"], vid) : Content.Install(i, t, (string)b["project_id"], vid);
         });
         R("GET", "/project/info", (m, q, b) => Content.ProjectInfo(Q(q, "source", "modrinth"), Q(q, "project_id"), Q(q, "type", "mod")));
-        R("POST", "/modpack/install", (m, q, b) => { Content.ModpackInstallAsync((string)b["project_id"], (string)b["version_id"]); return Ok(); });
+        R("POST", "/modpack/install", (m, q, b) => { Content.ModpackInstallAsync((string)b["source"] ?? "modrinth", (string)b["project_id"], (string)b["name"], (string)b["mc_version"]); return Ok(); });
         R("GET", "/modpack/status", (m, q, b) => Content.Job.DeepClone());
         R("GET", "/curseforge/status", (m, q, b) => Content.CfStatus());
         R("POST", "/curseforge/key", (m, q, b) => Content.CfSetKey((string)b["key"]));

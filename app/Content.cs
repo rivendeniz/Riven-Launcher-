@@ -228,35 +228,134 @@ public static class Content
         return new JsonObject { ["installed"] = new JsonArray { title }, ["skipped"] = false, ["manual"] = new JsonArray() };
     }
 
-    // ---- modpack (.mrpack, Modrinth/Fabric)
+    // ---- Modrinth .mrpack + CurseForge manifest modpack kurulumu
     public static readonly JsonObject Job = new() { ["state"] = "idle", ["message"] = "", ["progress"] = 0.0 };
-    public static void ModpackInstallAsync(string pid, string versionId)
+    public static void ModpackInstallAsync(string source, string pid, string name, string mcFilter)
     {
         if ((string)Job["state"] == "running") throw new ApiError("Başka bir modpack kuruluyor.");
-        Job["state"] = "running"; Job["message"] = "Paket bilgisi alınıyor..."; Job["progress"] = 0.0;
+        if (source is not ("modrinth" or "curseforge")) throw new ApiError("Modpack kaynağı geçersiz.");
+        if (source == "curseforge" && !Regex.IsMatch(pid ?? "", @"^\d{1,12}$") || source == "modrinth" && !Regex.IsMatch(pid ?? "", @"^[A-Za-z0-9_-]{1,64}$")) throw new ApiError("Modpack kimliği geçersiz.");
+        Job["state"] = "running"; Job["message"] = "Paket bilgisi alınıyor..."; Job["progress"] = 0.0; Job.Remove("error"); Job.Remove("manual");
         Task.Run(() =>
         {
-            JsonObject inst = null;
+            JsonObject inst = null; var manual = new JsonArray(); var tmp = Path.Combine(App.Home, "tmp", $"modpack-{Guid.NewGuid():N}.zip");
             try
             {
-                var ver = versionId != null ? Net.Json($"{MR}/version/{versionId}") : Net.Json($"{MR}/project/{pid}/version").AsArray()[0]; var pr = Net.Json($"{MR}/project/{pid}");
-                var f = ver["files"].AsArray().FirstOrDefault(x => (bool?)x["primary"] == true) ?? ver["files"][0]; var tmp = Path.Combine(App.Home, "tmp", (string)f["filename"]); Net.Download((string)f["url"], tmp, null, (string)f["hashes"]?["sha512"]).GetAwaiter().GetResult();
-                using var z = ZipFile.OpenRead(tmp); string Read(string n) { using var r = new StreamReader(z.GetEntry(n).Open()); return r.ReadToEnd(); }
-                var idxj = JsonNode.Parse(Read("modrinth.index.json")); var deps = idxj["dependencies"] as JsonObject; var mc = (string)deps["minecraft"];
-                if (deps["fabric-loader"] == null) throw new ApiError("Bu launcher yalnızca Fabric modpack'lerini kurar.");
-                inst = Instances.Create(((string)pr["title"]).Length > 32 ? ((string)pr["title"])[..32] : (string)pr["title"], mc, "fabric", 0, null);
-                var root = Path.GetFullPath(App.InstanceDir(inst)); var files = idxj["files"].AsArray(); int n = 0; long total = 0;
-                foreach (var fe in files) { if ((string)fe["env"]?["client"] == "unsupported") { n++; continue; }
-                    var rel = ((string)fe["path"]).Replace('\\', '/'); var dest = Path.GetFullPath(Path.Combine(root, rel)); if (!dest.StartsWith(root + Path.DirectorySeparatorChar) || BlockedExt(dest)) throw new ApiError("Pakette güvensiz dosya yolu.");
-                    var u = ((JsonArray)fe["downloads"]).Select(x => (string)x).First(x => x.StartsWith("https://")); Net.Download(u, dest, null, (string)fe["hashes"]?["sha512"]).GetAwaiter().GetResult();
-                    total += (long)fe["fileSize"]; if (total > 2L << 30) throw new ApiError("Paket çok büyük."); Job["progress"] = ++n / (double)files.Count; Job["message"] = $"İndiriliyor {n}/{files.Count}"; }
-                foreach (var pre in new[] { "overrides/", "client-overrides/" })
-                    foreach (var e in z.Entries.Where(en => en.FullName.StartsWith(pre) && en.Length > 0))
-                    { var dest = Path.GetFullPath(Path.Combine(root, e.FullName[pre.Length..])); if (!dest.StartsWith(root + Path.DirectorySeparatorChar) || BlockedExt(dest)) continue; Directory.CreateDirectory(Path.GetDirectoryName(dest)); e.ExtractToFile(dest, true); }
-                Job["state"] = "done"; Job["message"] = (string)pr["title"]; Job["instance"] = (string)inst["id"]; IdentifyAsync(inst);
+                JsonObject pr; string mc, loader, url, sha512 = null, sha1 = null; JsonArray files = null; JsonObject index = null;
+                if (source == "modrinth")
+                {
+                    var versions = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}/version").AsArray();
+                    var ver = versions.FirstOrDefault(v => string.IsNullOrEmpty(mcFilter) || (v["game_versions"] as JsonArray)?.Any(g => (string)g == mcFilter) == true)
+                        ?? throw new ApiError("Seçilen Minecraft sürümüne uygun paket sürümü bulunamadı.");
+                    pr = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}") as JsonObject ?? new();
+                    var f = (ver["files"] as JsonArray)?.FirstOrDefault(x => (bool?)x["primary"] == true) ?? ver["files"]?[0];
+                    if (f == null) throw new ApiError("Modrinth paketi indirilebilir dosya içermiyor.");
+                    url = (string)f["url"]; sha512 = (string)f["hashes"]?["sha512"];
+                    Net.Download(url, tmp, null, sha512).GetAwaiter().GetResult();
+                    using var z = ZipFile.OpenRead(tmp); var entry = z.GetEntry("modrinth.index.json") ?? throw new ApiError("Bu dosya geçerli bir Modrinth modpack'i değil.");
+                    using var sr = new StreamReader(entry.Open()); index = JsonNode.Parse(sr.ReadToEnd()) as JsonObject ?? throw new ApiError("Modrinth paket bilgisi okunamadı.");
+                    var deps = index["dependencies"] as JsonObject ?? throw new ApiError("Pakette Minecraft sürümü belirtilmemiş."); mc = (string)deps["minecraft"];
+                    if (!string.IsNullOrWhiteSpace(mcFilter) && mc != mcFilter) throw new ApiError($"Bu paket Minecraft {mc} için; seçilen sürüm {mcFilter}.");
+                    if (deps["fabric-loader"] != null) loader = "fabric";
+                    else if (deps["forge"] != null) loader = "forge";
+                    else throw new ApiError("Bu paket Fabric veya Forge loader bilgisi içermiyor; Quilt/NeoForge paketleri henüz desteklenmiyor.");
+                    files = index["files"] as JsonArray ?? new();
+                    var packTitle = (string)pr["title"] ?? "Modpack"; inst = Instances.Create(SafeInstanceName(name, packTitle), mc, loader, 0, null);
+                    InstallMrpackFiles(inst, z, files);
+                }
+                else
+                {
+                    var gameFilter = string.IsNullOrWhiteSpace(mcFilter) ? "" : $"&gameVersion={Uri.EscapeDataString(mcFilter)}";
+                    var file = CfGet($"/mods/{pid}/files?pageSize=1&index=0&sortField=3&sortOrder=desc{gameFilter}")["data"]?.AsArray()?.FirstOrDefault();
+                    if (file == null) throw new ApiError("CurseForge bu Minecraft sürümü için modpack dosyası bulamadı.");
+                    var fileId = (long)file["id"]; var packName = CfGet($"/mods/{pid}")["data"] as JsonObject ?? new();
+                    pr = packName; var fullFile = CfGet($"/mods/{pid}/files/{fileId}")["data"] as JsonObject ?? file as JsonObject;
+                    url = (string)fullFile["downloadUrl"];
+                    if (url == null)
+                    {
+                        var page = (string)pr["links"]?["websiteUrl"] ?? $"https://www.curseforge.com/minecraft/modpacks/{(string)pr["slug"] ?? pid}";
+                        manual.Add(new JsonObject { ["title"] = (string)pr["name"] ?? "CurseForge modpack", ["url"] = page });
+                        throw new ApiError("Bu modpack dosyasının doğrudan indirilmesine yayıncı izin vermiyor. CurseForge sayfasından indirip tekrar deneyebilirsin.");
+                    }
+                    sha1 = (fullFile["hashes"] as JsonArray)?.FirstOrDefault(h => (int?)h["algo"] == 1)?["value"]?.ToString();
+                    Net.Download(url, tmp, sha1).GetAwaiter().GetResult();
+                    using var z = ZipFile.OpenRead(tmp); var entry = z.GetEntry("manifest.json") ?? throw new ApiError("Bu dosya geçerli bir CurseForge modpack'i değil.");
+                    using var sr = new StreamReader(entry.Open()); var manifest = JsonNode.Parse(sr.ReadToEnd()) as JsonObject ?? throw new ApiError("CurseForge paket bilgisi okunamadı.");
+                    mc = (string)manifest["minecraft"]?["version"] ?? throw new ApiError("Pakette Minecraft sürümü belirtilmemiş.");
+                    if (!string.IsNullOrWhiteSpace(mcFilter) && mc != mcFilter) throw new ApiError($"Bu paket Minecraft {mc} için; seçilen sürüm {mcFilter}.");
+                    var loaders = manifest["minecraft"]?["modLoaders"] as JsonArray ?? new(); var loaderId = loaders.Select(x => (string)x?["id"] ?? "").FirstOrDefault(x => x.StartsWith("fabric-", StringComparison.OrdinalIgnoreCase) || x.StartsWith("forge-", StringComparison.OrdinalIgnoreCase));
+                    loader = loaderId?.StartsWith("forge-", StringComparison.OrdinalIgnoreCase) == true ? "forge" : "fabric";
+                    if (loaderId == null) throw new ApiError("Bu CurseForge paketi Fabric veya Forge kullanmıyor; Quilt/NeoForge paketleri henüz desteklenmiyor.");
+                    inst = Instances.Create(SafeInstanceName(name, (string)manifest["name"] ?? "Modpack"), mc, loader, 0, null);
+                    InstallCurseForgeFiles(inst, manifest["files"] as JsonArray ?? new(), pid, manual);
+                    ExtractOverrides(z, "overrides/", App.InstanceDir(inst));
+                }
+                Job["state"] = "done"; Job["message"] = (string)inst["name"]; Job["instance"] = (string)inst["id"]; Job["manual"] = manual; IdentifyAsync(inst);
             }
-            catch (Exception e) { if (inst != null) Instances.Remove(inst); Job["state"] = "error"; Job["message"] = e.Message; }
+            catch (Exception e) { if (inst != null) Instances.Remove(inst); Job["state"] = "error"; Job["message"] = e.Message; Job["error"] = e.Message; Job["manual"] = manual; }
+            finally { try { File.Delete(tmp); } catch { } }
         });
+    }
+    static string SafeInstanceName(string requested, string fallback)
+    {
+        var n = (requested ?? "").Trim(); if (n == "") n = fallback; n = Regex.Replace(n, @"[^\p{L}\p{N} _().+-]", "");
+        return n.Length > 32 ? n[..32] : n;
+    }
+    static void InstallMrpackFiles(JsonObject inst, ZipArchive z, JsonArray files)
+    {
+        var root = Path.GetFullPath(App.InstanceDir(inst)); int n = 0; long total = 0;
+        foreach (var fe in files)
+        {
+            if ((string)fe["env"]?["client"] == "unsupported") { n++; continue; }
+            var rel = ((string)fe["path"] ?? "").Replace('\\', '/'); var dest = Path.GetFullPath(Path.Combine(root, rel));
+            if (rel == "" || !dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || BlockedExt(dest)) throw new ApiError("Pakette güvensiz dosya yolu.");
+            var downloads = fe["downloads"] as JsonArray ?? new(); var u = downloads.Select(x => (string)x).FirstOrDefault(x => Uri.TryCreate(x, UriKind.Absolute, out var uri) && uri.Scheme == "https");
+            if (u == null) throw new ApiError($"Paket dosyası için güvenli indirme adresi bulunamadı: {Path.GetFileName(rel)}");
+            var size = (long?)fe["fileSize"] ?? 0; total += size; if (total > (2L << 30)) throw new ApiError("Paket çok büyük.");
+            Net.Download(u, dest, null, (string)fe["hashes"]?["sha512"]).GetAwaiter().GetResult();
+            Job["progress"] = ++n / (double)Math.Max(1, files.Count); Job["message"] = $"İndiriliyor {n}/{files.Count}";
+        }
+        ExtractOverrides(z, "overrides/", root); ExtractOverrides(z, "client-overrides/", root);
+    }
+    static void InstallCurseForgeFiles(JsonObject inst, JsonArray files, string projectId, JsonArray manual)
+    {
+        long total = 0; int n = 0; var root = Path.GetFullPath(App.InstanceDir(inst));
+        foreach (var item in files)
+        {
+            if ((bool?)item["required"] == false) { n++; continue; }
+            var project = (long?)item["projectID"] ?? 0; var file = (long?)item["fileID"] ?? 0; if (project <= 0 || file <= 0) continue;
+            JsonObject remote;
+            try { remote = CfGet($"/mods/{project}/files/{file}")["data"] as JsonObject; }
+            catch (HttpRequestException e) when ((int?)e.StatusCode == 404)
+            {
+                App.Log($"CurseForge modpack dosyası bulunamadı ({project}/{file}); elle indirme bağlantısı verildi.");
+                manual.Add(new JsonObject { ["title"] = $"CurseForge dosyası {project}/{file}", ["url"] = $"https://www.curseforge.com/minecraft/mc-mods/{project}/files/{file}" });
+                n++; Job["progress"] = n / (double)Math.Max(1, files.Count); continue;
+            }
+            var filename = (string)remote?["fileName"] ?? $"{project}-{file}.jar";
+            var dest = Path.GetFullPath(Path.Combine(root, "mods", SafeName(filename, new[] { ".jar" })));
+            if (!dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || BlockedExt(dest)) throw new ApiError("CurseForge paketinde güvensiz mod dosyası adı.");
+            var u = (string)remote?["downloadUrl"];
+            if (u == null)
+            {
+                manual.Add(new JsonObject { ["title"] = filename, ["url"] = $"https://www.curseforge.com/minecraft/mc-mods/{project}/files/{file}" });
+                n++; Job["progress"] = n / (double)Math.Max(1, files.Count); Job["message"] = $"Paket dosyaları denetleniyor {n}/{files.Count}"; continue;
+            }
+            total += (long?)remote["fileLength"] ?? 0; if (total > (2L << 30)) throw new ApiError("CurseForge modpack dosyaları 2 GB sınırını aşıyor.");
+            var sha1 = (remote["hashes"] as JsonArray)?.FirstOrDefault(h => (int?)h["algo"] == 1)?["value"]?.ToString();
+            Net.Download(u, dest, sha1).GetAwaiter().GetResult();
+            n++; Job["progress"] = n / (double)Math.Max(1, files.Count); Job["message"] = $"CurseForge dosyaları {n}/{files.Count}";
+        }
+    }
+    static void ExtractOverrides(ZipArchive z, string prefix, string root)
+    {
+        root = Path.GetFullPath(root);
+        foreach (var e in z.Entries.Where(en => en.FullName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && en.Length > 0))
+        {
+            var rel = e.FullName[prefix.Length..].Replace('/', Path.DirectorySeparatorChar); var dest = Path.GetFullPath(Path.Combine(root, rel));
+            if (rel == "" || !dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || BlockedExt(dest)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)); e.ExtractToFile(dest, true);
+        }
     }
     static bool BlockedExt(string p) => new[] { ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".scr", ".msi", ".lnk", ".com", ".jse", ".wsf" }.Any(e => p.ToLower().EndsWith(e));
 }
