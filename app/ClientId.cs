@@ -5,8 +5,9 @@ namespace Riven;
 // GitHub Actions'ta MS_CLIENT_ID secret'ı tanımlıysa derleme sırasında otomatik doldurulur.
 public static class BakedAuth
 {
-    // Prism Launcher'ın herkese açık, Mojang onaylı Azure uygulaması. Cihaz kodu akışını destekler;
-    // bu sayede kullanıcı hiçbir Client ID girmeden microsoft.com/link üzerinden giriş yapabilir.
+    // Resmi Minecraft Launcher uygulamasının herkese açık kimliği. Giriş sayfasında uygulama adı
+    // "Minecraft Launcher" görünür; v1 cihaz kodu akışıyla (login.live.com) microsoft.com/link
+    // üzerinden kodsuz Client ID girişi gerekmeden oturum açılır. Auth.Legacy bu ID'ye göre açılır.
     // Kendi uygulamanı kaydettirirsen bu değeri değiştir (aka.ms/mce-reviewappid onayı gerekir).
-    public const string ClientId = "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb";
+    public const string ClientId = "00000000402b5328";
 }

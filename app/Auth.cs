@@ -10,6 +10,12 @@ public static class Auth
 {
     const string MsAuth = "https://login.microsoftonline.com/consumers/oauth2/v2.0";
     const string Scope = "XboxLive.signin offline_access";
+    // Resmi Minecraft Launcher uygulaması (00000000402b5328) v1 cihaz kodu akışı kullanır;
+    // giriş sayfasında uygulama adı "Minecraft Launcher" görünür.
+    const string LegacyConnect = "https://login.live.com/oauth20_connect.srf";
+    const string LegacyToken = "https://login.live.com/oauth20_token.srf";
+    const string LegacyRedirect = "https://login.live.com/oauth20_desktop.srf";
+    const string LegacyScope = "service::user.auth.xboxlive.com::MBI_SSL";
     public static JsonObject Account;            // {name,id,access_token,refresh_token}
     static DateTime accountT; static readonly string TokFile = Path.Combine(App.Home, "ms_refresh.bin");
     public static JsonObject Device = new() { ["status"] = "idle", ["message"] = "", ["uri"] = "" };
@@ -28,6 +34,7 @@ public static class Auth
     }
     public static bool Baked => BakedAuth.ClientId != "";
     public static string ClientId => Baked ? BakedAuth.ClientId : App.CfgStr("client_id");
+    public static bool Legacy => Baked && BakedAuth.ClientId == "00000000402b5328";
 
     static JsonNode Form(string url, Dictionary<string, string> d)
     {
@@ -47,7 +54,9 @@ public static class Auth
     }
     public static JsonObject Refresh(string rt)
     {
-        var d = Form(MsAuth + "/token", new() { ["client_id"] = ClientId, ["grant_type"] = "refresh_token", ["refresh_token"] = rt, ["scope"] = Scope });
+        var d = Legacy
+            ? Form(LegacyToken, new() { ["client_id"] = ClientId, ["grant_type"] = "refresh_token", ["refresh_token"] = rt, ["scope"] = LegacyScope, ["redirect_uri"] = LegacyRedirect })
+            : Form(MsAuth + "/token", new() { ["client_id"] = ClientId, ["grant_type"] = "refresh_token", ["refresh_token"] = rt, ["scope"] = Scope });
         if (d["access_token"] == null) throw new ApiError("Oturum yenilenemedi: " + (string)d["error_description"]);
         var a = Chain((string)d["access_token"], (string)d["refresh_token"] ?? rt); Set(a); return a;
     }
@@ -131,7 +140,9 @@ public static class Auth
     public static JsonObject DeviceStart()
     {
         if (ClientId == "") throw new ApiError("Önce Azure client id gir (Hesap sayfası).");
-        var d = Form(MsAuth + "/devicecode", new() { ["client_id"] = ClientId, ["scope"] = Scope });
+        var d = Legacy
+            ? Form(LegacyConnect, new() { ["client_id"] = ClientId, ["scope"] = LegacyScope, ["response_type"] = "device_code" })
+            : Form(MsAuth + "/devicecode", new() { ["client_id"] = ClientId, ["scope"] = Scope });
         if (d["device_code"] == null) throw new ApiError("Cihaz kodu alınamadı: " + (string)d["error_description"]);
         deviceCode = (string)d["device_code"]; var uri = (string)d["verification_uri"];
         Device = new JsonObject { ["status"] = "pending", ["message"] = "", ["uri"] = uri };
@@ -147,7 +158,9 @@ public static class Auth
             Thread.Sleep(interval * 1000);
             try
             {
-                var t = Form(MsAuth + "/token", new() { ["client_id"] = ClientId, ["grant_type"] = "urn:ietf:params:oauth:grant-type:device_code", ["device_code"] = code });
+                var t = Legacy
+                    ? Form(LegacyToken, new() { ["client_id"] = ClientId, ["grant_type"] = "urn:ietf:params:oauth:grant-type:device_code", ["device_code"] = code })
+                    : Form(MsAuth + "/token", new() { ["client_id"] = ClientId, ["grant_type"] = "urn:ietf:params:oauth:grant-type:device_code", ["device_code"] = code });
                 var err = (string)t["error"];
                 if (err == "authorization_pending") continue; if (err == "slow_down") { interval += 5; continue; }
                 if (err != null) { Device["status"] = "error"; Device["message"] = (string)t["error_description"]; return; }

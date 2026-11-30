@@ -1566,7 +1566,7 @@ async function pageAccount() {
     } }, 'Microsoft ile giriş yap');
     ms = h('div', { class: 'panel form' }, h('h3', { class: 'section-title' }, 'Microsoft ile giriş'),
       h('div', { class: 'notice', style: 'margin:0' },
-        'Premium sunuculara girmek için gerekir. Düğmeye basınca launcher bir giriş kodu verir; açılan microsoft.com/link sayfasına kodu yazıp kendi Microsoft/Minecraft hesabınla giriş yap. Giriş bitince launcher kendiliğinden devam eder.'),
+        'Premium sunuculara girmek için gerekir. Düğmeye basınca launcher bir giriş kodu verir; açılan microsoft.com/link sayfasına kodu yazıp kendi Microsoft/Minecraft hesabınla giriş yap (sayfada uygulama "Minecraft Launcher" olarak görünür). Giriş bitince launcher kendiliğinden devam eder.'),
       cid ? h('label', {}, 'Client ID', cid) : null, startDevice, codeBox, msg);
   }
 
