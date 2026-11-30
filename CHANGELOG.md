@@ -1,4 +1,4 @@
-## 2.3.0
+## 2.3.5
 - Microsoft girişi: Resmi Minecraft Launcher uygulama kimliği (`00000000402b5328`) derlemeye gömülü (`app/ClientId.cs`). Kullanıcı Azure Client ID girmez, Hesap sayfasında kutu çıkmaz; giriş sayfasında uygulama "Minecraft Launcher" olarak görünür. GitHub Actions'ta `MS_CLIENT_ID` secret'ı tanımlıysa derleme sırasında bu değer kullanılır.
 - Microsoft girişi kodla: "Microsoft ile giriş yap" düğmesi launcher'da bir kod gösterir, microsoft.com/link otomatik açılır, kod girilip giriş bitince launcher kendiliğinden devam eder (v1 cihaz kodu akışı; yönlendirme adresi ya da ek Azure ayarı gerekmez).
 - "Premium (resmi launcher)" kartı kaldırıldı. Discord durumu artık sabit uygulama kimliğiyle çalışır: Application ID kutusu ve kurulum yazısı kalktı, sadece aç/kapat seçenekleri var.
