@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 
 namespace Riven;
@@ -55,7 +56,7 @@ public static class Native
 
 public static class App
 {
-    public const string Name = "Riven Launcher", Version = "2.3.7", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.3.7 (kisisel kullanim)";
+    public const string Name = "Riven Launcher", Version = "2.3.8", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.3.8 (kisisel kullanim)";
     public const string UpdateRepo = "rivendeniz/Riven-Launcher-";
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".riven");
     public static readonly string InstancesDir = Path.Combine(Home, "instances"), ConfigFile = Path.Combine(Home, "config.json"), InstancesFile = Path.Combine(Home, "instances.json");
@@ -71,6 +72,12 @@ public static class App
     public const string RivenModPrefix = "riventag-";
 
     public static readonly object DataLock = new();
+    public static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = true,
+    };
     public static JsonObject Cfg = new();
     public static string Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).Replace('+', '-').Replace('/', '_');
     public static int Port;
@@ -93,7 +100,7 @@ public static class App
     public static void WriteJson(string path, JsonNode d)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)); var tmp = path + ".tmp";
-        File.WriteAllText(tmp, d.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), new UTF8Encoding(false));
+        File.WriteAllText(tmp, d.ToJsonString(JsonOptions), new UTF8Encoding(false));
         File.Move(tmp, path, true);
     }
     public static void SaveCfg() { lock (DataLock) WriteJson(ConfigFile, Cfg); }

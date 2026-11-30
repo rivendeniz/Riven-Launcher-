@@ -1,3 +1,7 @@
+## 2.3.8
+- Modrinth / CurseForge arama sonuçlarında boş sayısal alanlar güvenli biçimde ele alınıyor.
+- JSON yazımı ve API yanıtları .NET 8 serializer resolver ayarıyla sabitlendi; boş CurseForge kimlikleri açıklayıcı hata veriyor.
+
 ## 2.3.7
 - Lunex Vanilla önerilen sunucu alanı ve sunucu adresini kopyalama düğmesi eklendi.
 - Modrinth `.mrpack` ve CurseForge modpack kurulumu Fabric / Forge desteğiyle genişletildi.

@@ -119,7 +119,7 @@ public static class Program
         var r = c.Response; r.StatusCode = code; r.ContentType = type; r.Headers["X-Content-Type-Options"] = "nosniff"; r.Headers["Referrer-Policy"] = "no-referrer"; r.Headers["Cache-Control"] = "no-store";
         r.ContentLength64 = data.Length; try { r.OutputStream.Write(data); } catch { } finally { r.Close(); }
     }
-    static void SendJson(HttpListenerContext c, int code, object o) => Send(c, code, Encoding.UTF8.GetBytes(o is JsonNode n ? n.ToJsonString(new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) : "{}"), "application/json; charset=utf-8");
+    static void SendJson(HttpListenerContext c, int code, object o) => Send(c, code, Encoding.UTF8.GetBytes(o is JsonNode n ? n.ToJsonString(App.JsonOptions) : "{}"), "application/json; charset=utf-8");
     static string Mime(string f) => Path.GetExtension(f).ToLower() switch { ".html" => "text/html; charset=utf-8", ".js" => "application/javascript; charset=utf-8", ".css" => "text/css; charset=utf-8", ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg", ".svg" => "image/svg+xml", ".mp4" => "video/mp4", ".webm" => "video/webm", ".woff2" => "font/woff2", ".ico" => "image/x-icon", ".json" => "application/json", _ => "application/octet-stream" };
     static string Sniff(byte[] d) => d.Length > 8 && d[0] == 0x89 && d[1] == 'P' ? "image/png" : d.Length > 3 && d[0] == 0xFF && d[1] == 0xD8 ? "image/jpeg" : d.Length > 12 && d[8] == 'W' && d[9] == 'E' ? "image/webp" : null;
 

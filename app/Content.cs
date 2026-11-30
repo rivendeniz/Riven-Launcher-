@@ -1,5 +1,6 @@
 // Icerik: instance dosyalari, Modrinth (arama/kurulum/tanima), CurseForge, modpack (.mrpack), yerel bilgi.
 using System.IO.Compression;
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -13,6 +14,9 @@ public static class Content
     public static readonly (string key, string dir, string mr)[] P = { ("mod", "mods", "mods"), ("resourcepack", "resourcepacks", "resourcepacks"), ("shader", "shaders", "shaders") };
     static string Key(string ptype) => ptype switch { "mod" => "mods", "resourcepack" => "resourcepacks", "shader" => "shaders", _ => throw new ApiError("Geçersiz tür.") };
     static string[] Ext(string ctype) => App.CTypes.First(c => c.Key == ctype).Ext;
+    static long Number(JsonNode n, long fallback = 0) => n != null && long.TryParse(n.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : fallback;
+    static int CfId(string id) => int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var value) && value > 0
+        ? value : throw new ApiError("CurseForge proje kimliği geçersiz.");
     static string IndexPath(JsonObject i) => Path.Combine(App.InstanceDir(i), "riven_index.json");
     public static JsonObject LoadIndex(JsonObject i) => App.ReadJson(IndexPath(i), new JsonObject()) as JsonObject;
     static string CdnIcon(JsonNode u) { var s = (string)u; return s != null && s.StartsWith("https://cdn.modrinth.com/") ? s : null; }
@@ -148,10 +152,10 @@ public static class Content
         {
             var slug = (string)h["slug"] ?? ""; var pid = (string)h["project_id"];
             hits.Add(new JsonObject { ["project_id"] = pid, ["title"] = (string)h["title"] ?? "", ["author"] = (string)h["author"] ?? "", ["description"] = (string)h["description"] ?? "", ["icon"] = CdnIcon(h["icon_url"]),
-                ["downloads"] = (long?)h["downloads"] ?? 0, ["installed"] = installed.Contains(pid), ["url"] = Regex.IsMatch(slug, @"^[\w\-]{1,80}$") ? $"https://modrinth.com/{ptype}/{slug}" : null,
+                ["downloads"] = Number(h["downloads"]), ["installed"] = installed.Contains(pid), ["url"] = Regex.IsMatch(slug, @"^[\w\-]{1,80}$") ? $"https://modrinth.com/{ptype}/{slug}" : null,
                 ["categories"] = new JsonArray(((h["display_categories"] as JsonArray) ?? new()).Take(3).Select(c => (JsonNode)(string)c).ToArray()) });
         }
-        return new JsonObject { ["hits"] = hits, ["total"] = (int?)d["total_hits"] ?? 0, ["offset"] = offset };
+        return new JsonObject { ["hits"] = hits, ["total"] = Math.Max(0, Number(d["total_hits"])), ["offset"] = offset };
     }
 
     static JsonNode PickVersion(string pid, JsonObject inst, string ptype)
@@ -184,10 +188,10 @@ public static class Content
 
     public static JsonObject ProjectInfo(string source, string pid, string ptype)
     {
-        if (source == "curseforge") { var m = CfGet($"/mods/{int.Parse(pid)}")["data"]; return new JsonObject { ["type"] = ptype, ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "", ["description"] = (string)m["summary"], ["downloads"] = (long?)m["downloadCount"] ?? 0, ["icon"] = (string)m["logo"]?["url"], ["url"] = (string)m["links"]?["websiteUrl"] }; }
+        if (source == "curseforge") { var m = CfGet($"/mods/{CfId(pid)}")["data"]; return new JsonObject { ["type"] = ptype, ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "", ["description"] = (string)m["summary"], ["downloads"] = Number(m["downloadCount"]), ["icon"] = (string)m["logo"]?["url"], ["url"] = (string)m["links"]?["websiteUrl"] }; }
         var p = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}"); var team = Net.Json($"{MR}/project/{Uri.EscapeDataString(pid)}/members");
         return new JsonObject { ["type"] = ptype, ["title"] = (string)p["title"], ["author"] = (string)team.AsArray().FirstOrDefault(x => (string)x["role"] == "Owner")?["user"]?["username"] ?? "", ["description"] = (string)p["description"], ["body"] = (string)p["body"],
-            ["downloads"] = (long?)p["downloads"] ?? 0, ["followers"] = (long?)p["followers"] ?? 0, ["icon"] = CdnIcon(p["icon_url"]), ["url"] = $"https://modrinth.com/{ptype}/{(string)p["slug"]}", ["categories"] = p["categories"]?.DeepClone() };
+            ["downloads"] = Number(p["downloads"]), ["followers"] = Number(p["followers"]), ["icon"] = CdnIcon(p["icon_url"]), ["url"] = $"https://modrinth.com/{ptype}/{(string)p["slug"]}", ["categories"] = p["categories"]?.DeepClone() };
     }
 
     // ---- CurseForge (API anahtari gerekir)
@@ -211,21 +215,26 @@ public static class Content
         var q = $"/mods/search?gameId=432&classId={cls}&searchFilter={Uri.EscapeDataString(query)}&pageSize=20&index={offset}&sortField={(sort == "newest" ? 11 : sort == "updated" ? 3 : sort == "downloads" || query == "" ? 6 : 2)}&sortOrder=desc";
         if (inst != null && ptype != "modpack") { q += $"&gameVersion={Uri.EscapeDataString((string)inst["mc_version"])}"; if (ptype == "mod") q += $"&modLoaderType={(ModLoader(inst) == "forge" ? 1 : 4)}"; }
         var d = CfGet(q); var hits = new JsonArray();
-        foreach (var m in d["data"].AsArray()) hits.Add(new JsonObject { ["project_id"] = ((long)m["id"]).ToString(), ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "", ["description"] = (string)m["summary"], ["icon"] = (string)m["logo"]?["url"],
-            ["downloads"] = (long?)m["downloadCount"] ?? 0, ["installed"] = false, ["url"] = (string)m["links"]?["websiteUrl"], ["categories"] = new JsonArray() });
-        return new JsonObject { ["hits"] = hits, ["total"] = Math.Min((int?)d["pagination"]?["totalCount"] ?? 0, 10000), ["offset"] = offset };
+        foreach (var m in d["data"].AsArray())
+        {
+            var id = Number(m["id"], -1); if (id <= 0) continue;
+            hits.Add(new JsonObject { ["project_id"] = id.ToString(CultureInfo.InvariantCulture), ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "", ["description"] = (string)m["summary"], ["icon"] = (string)m["logo"]?["url"],
+                ["downloads"] = Number(m["downloadCount"]), ["installed"] = false, ["url"] = (string)m["links"]?["websiteUrl"], ["categories"] = new JsonArray() });
+        }
+        return new JsonObject { ["hits"] = hits, ["total"] = Math.Min(Math.Max(0, Number(d["pagination"]?["totalCount"])), 10000), ["offset"] = offset };
     }
     public static JsonObject CfInstall(JsonObject inst, string ptype, string pid, string fileId = null)
     {
-        var ctype = Key(ptype); var mc = (string)inst["mc_version"]; var ldr = ModLoader(inst);
-        var q = $"/mods/{int.Parse(pid)}/files?gameVersion={Uri.EscapeDataString(mc)}" + (ptype == "mod" ? $"&modLoaderType={(ldr == "forge" ? 1 : 4)}" : "");
-        var files = CfGet(q)["data"].AsArray().Where(f => fileId == null || ((long)f["id"]).ToString() == fileId).OrderByDescending(f => (string)f["fileDate"]).ToList();
+        var ctype = Key(ptype); var mc = (string)inst["mc_version"]; var ldr = ModLoader(inst); var modId = CfId(pid);
+        var q = $"/mods/{modId}/files?gameVersion={Uri.EscapeDataString(mc)}" + (ptype == "mod" ? $"&modLoaderType={(ldr == "forge" ? 1 : 4)}" : "");
+        var files = CfGet(q)["data"].AsArray().Where(f => fileId == null || Number(f["id"], -1).ToString(CultureInfo.InvariantCulture) == fileId).OrderByDescending(f => (string)f["fileDate"]).ToList();
         if (files.Count == 0) throw new ApiError("Bu sürüm için uyumlu dosya yok.");
-        var file = files[0]; var url = (string)file["downloadUrl"]; var title = (string)CfGet($"/mods/{int.Parse(pid)}")["data"]["name"];
-        if (url == null) return new JsonObject { ["installed"] = new JsonArray(), ["skipped"] = false, ["manual"] = new JsonArray { new JsonObject { ["title"] = title, ["url"] = $"https://www.curseforge.com/minecraft/{(ptype == "mod" ? "mc-mods" : ptype == "shader" ? "shaders" : "texture-packs")}/{(string)CfGet($"/mods/{int.Parse(pid)}")["data"]["slug"]}" } } };
-        var fname = Regex.Replace(Path.GetFileName((string)file["fileName"]), @"[^\w\-. +()\[\]]", "_"); var sha1 = (file["hashes"] as JsonArray)?.FirstOrDefault(h => (int)h["algo"] == 1)?["value"]?.ToString();
+        var file = files[0]; var url = (string)file["downloadUrl"]; var project = CfGet($"/mods/{modId}")["data"]; var title = (string)project["name"] ?? "CurseForge dosyası";
+        if (url == null) return new JsonObject { ["installed"] = new JsonArray(), ["skipped"] = false, ["manual"] = new JsonArray { new JsonObject { ["title"] = title, ["url"] = $"https://www.curseforge.com/minecraft/{(ptype == "mod" ? "mc-mods" : ptype == "shader" ? "shaders" : "texture-packs")}/{(string)project["slug"]}" } } };
+        var rawName = (string)file["fileName"]; if (string.IsNullOrWhiteSpace(rawName)) throw new ApiError("CurseForge dosya adı boş döndü.");
+        var fname = Regex.Replace(Path.GetFileName(rawName), @"[^\w\-. +()\[\]]", "_"); var sha1 = (file["hashes"] as JsonArray)?.FirstOrDefault(h => Number(h["algo"], -1) == 1)?["value"]?.ToString();
         Net.Download(url, Path.Combine(App.ContentDir(inst, ctype), fname), sha1).GetAwaiter().GetResult();
-        lock (App.DataLock) { var idx = LoadIndex(inst); idx[$"{ctype}/{fname}"] = new JsonObject { ["project_id"] = pid, ["title"] = title, ["version"] = (string)file["displayName"], ["version_id"] = ((long)file["id"]).ToString() }; App.WriteJson(IndexPath(inst), idx); }
+        lock (App.DataLock) { var idx = LoadIndex(inst); idx[$"{ctype}/{fname}"] = new JsonObject { ["project_id"] = "cf:" + pid, ["title"] = title, ["version"] = (string)file["displayName"], ["version_id"] = Number(file["id"]).ToString(CultureInfo.InvariantCulture) }; App.WriteJson(IndexPath(inst), idx); }
         return new JsonObject { ["installed"] = new JsonArray { title }, ["skipped"] = false, ["manual"] = new JsonArray() };
     }
 
@@ -269,7 +278,8 @@ public static class Content
                     var gameFilter = string.IsNullOrWhiteSpace(mcFilter) ? "" : $"&gameVersion={Uri.EscapeDataString(mcFilter)}";
                     var file = CfGet($"/mods/{pid}/files?pageSize=1&index=0&sortField=3&sortOrder=desc{gameFilter}")["data"]?.AsArray()?.FirstOrDefault();
                     if (file == null) throw new ApiError("CurseForge bu Minecraft sürümü için modpack dosyası bulamadı.");
-                    var fileId = (long)file["id"]; var packName = CfGet($"/mods/{pid}")["data"] as JsonObject ?? new();
+                    var fileId = Number(file["id"], -1); if (fileId <= 0) throw new ApiError("CurseForge dosya kimliği geçersiz.");
+                    var packName = CfGet($"/mods/{pid}")["data"] as JsonObject ?? new();
                     pr = packName; var fullFile = CfGet($"/mods/{pid}/files/{fileId}")["data"] as JsonObject ?? file as JsonObject;
                     url = (string)fullFile["downloadUrl"];
                     if (url == null)
