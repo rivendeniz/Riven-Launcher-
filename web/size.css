@@ -1,26 +1,26 @@
-/* ===== Sol çubuk: küçük ve sade ===== */
-body:not(.mob) .app { grid-template-columns: 68px 1fr; }
-body:not(.mob) .rail { padding: 10px 0 12px; gap: 8px; border-radius: 24px; }
-.rail .logo { width: 36px !important; height: 36px !important; margin-bottom: 0; }
-.rail-btn, .rail-inst, .rail-add { width: 36px !important; height: 36px !important; }
-.rail-inst { border-radius: 12px; }
+/* ===== Sol çubuk: orta boy, sade ===== */
+body:not(.mob) .app { grid-template-columns: 76px 1fr; }
+body:not(.mob) .rail { padding: 12px 0 14px; gap: 9px; border-radius: 24px; }
+.rail .logo { width: 44px !important; height: 44px !important; margin-bottom: 0; }
+.rail-btn, .rail-inst, .rail-add { width: 42px !important; height: 42px !important; }
+.rail-inst { border-radius: 14px; }
 .rail-inst:hover, .rail-inst.active { border-radius: 10px; }
 .rail-add { border-radius: 50%; }
 .rail-sep { width: 24px; }
-.rail-instances { gap: 8px; padding: 2px 0; }
+.rail-instances { gap: 9px; padding: 2px 0; }
 .rail.expanded .rail-instances { overflow-y: auto; min-height: 0; }
-.rail-toggle { width: 36px; }
-.rail-bottom { gap: 8px; }
-.rail-inst.active::before { left: -16px; }
+.rail-toggle { width: 42px; }
+.rail-bottom { gap: 9px; }
+.rail-inst.active::before { left: -17px; }
 .rail-inst .live { width: 10px; height: 10px; }
 .rail-inst .tile-img { border-radius: inherit; object-fit: cover; }
-.rail-btn svg { width: 17px; height: 17px; }
+.rail-btn svg { width: 20px; height: 20px; }
 .native::after { border-radius: 8px; }
 /* alçak pencerede biraz daha sıkı */
 @media (max-height: 760px) {
   body:not(.mob) .rail { padding: 8px 0 10px; gap: 6px; }
-  .rail .logo { width: 32px !important; height: 32px !important; }
-  .rail-btn, .rail-inst, .rail-add { width: 32px !important; height: 32px !important; }
-  .rail-instances, .rail-bottom { gap: 6px; }
-  body:not(.mob) .app { grid-template-columns: 62px 1fr; }
+  .rail .logo { width: 38px !important; height: 38px !important; }
+  .rail-btn, .rail-inst, .rail-add { width: 36px !important; height: 36px !important; }
+  .rail-instances, .rail-bottom { gap: 7px; }
+  body:not(.mob) .app { grid-template-columns: 68px 1fr; }
 }

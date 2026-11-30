@@ -25,7 +25,7 @@ function applyAccent(hex) {
 }
 
 function themePanel() {
-  const start = currentAccent || '#22c55e';
+  const start = currentAccent || '#22d3ee';
   const picker = h('input', { type: 'color', class: 'color-input', value: start, title: 'İstediğin rengi seç' });
   const hex = h('input', { class: 'input hex-input', value: start, maxlength: 7, spellcheck: 'false' });
   const wrap = h('div', { class: 'custom-wrap' + (currentTheme === 'custom' ? ' sel' : '') }, picker, hex);
@@ -81,7 +81,7 @@ function themePanel() {
 
 /* ------------------------------------------------------------ oyun arayüzü teması (V50) */
 function gameUiPanel() {
-  let state = { ui_accent: '#22c55e', ui_glass: 62, ui_hud: true, ui_presets: [] };
+  let state = { ui_accent: '#22d3ee', ui_glass: 62, ui_hud: true, ui_presets: [] };
   let busy = false, glassValEl = null;
 
   const container = h('div', { class: 'panel form' },
