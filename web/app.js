@@ -299,7 +299,7 @@ function renderRail() {
   $('#rail').classList.toggle('expanded', RAIL_OPEN);
   $('#rail').replaceChildren(...[
     h('button', { class: 'logo', title: 'Ana sayfa', onclick: () => { location.hash = '#/home'; } },
-      h('img', { src: '/favicon-180.png', alt: 'Riven', class: 'logo-img' })),
+      h('img', { src: '/favicon-512.png', alt: 'Riven', class: 'logo-img', draggable: 'false' })),
     h('div', { class: 'rail-sep' }),
     h('div', { class: 'rail-instances' }, railInstButtons()),
     h('button', { class: 'rail-add', title: 'Yeni instance oluştur', onclick: newInstanceModal }, icon('plus', 20)),

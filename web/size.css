@@ -1,26 +1,34 @@
-/* ===== Sol çubuk: orta boy, sade ===== */
-body:not(.mob) .app { grid-template-columns: 76px 1fr; }
+/* ===== Sol çubuk ===== */
+body:not(.mob) .app { grid-template-columns: 88px 1fr; }
 body:not(.mob) .rail { padding: 12px 0 14px; gap: 9px; border-radius: 24px; }
-.rail .logo { width: 44px !important; height: 44px !important; margin-bottom: 0; }
-.rail-btn, .rail-inst, .rail-add { width: 42px !important; height: 42px !important; }
-.rail-inst { border-radius: 14px; }
+.rail .logo { width: 64px !important; height: 64px !important; margin-bottom: 4px; }
+.rail-btn, .rail-inst, .rail-add { width: 50px !important; height: 50px !important; }
+.rail-inst { border-radius: 16px; }
 .rail-inst:hover, .rail-inst.active { border-radius: 10px; }
 .rail-add { border-radius: 50%; }
 .rail-sep { width: 24px; }
 .rail-instances { gap: 9px; padding: 2px 0; }
 .rail.expanded .rail-instances { overflow-y: auto; min-height: 0; }
-.rail-toggle { width: 42px; }
+.rail-toggle { width: 50px; }
 .rail-bottom { gap: 9px; }
-.rail-inst.active::before { left: -17px; }
+.rail-inst.active::before { left: -19px; }
 .rail-inst .live { width: 10px; height: 10px; }
 .rail-inst .tile-img { border-radius: inherit; object-fit: cover; }
-.rail-btn svg { width: 20px; height: 20px; }
+.rail-btn svg { width: 22px; height: 22px; }
 .native::after { border-radius: 8px; }
 /* alçak pencerede biraz daha sıkı */
 @media (max-height: 760px) {
   body:not(.mob) .rail { padding: 8px 0 10px; gap: 6px; }
-  .rail .logo { width: 38px !important; height: 38px !important; }
-  .rail-btn, .rail-inst, .rail-add { width: 36px !important; height: 36px !important; }
+  .rail .logo { width: 52px !important; height: 52px !important; }
+  .rail-btn, .rail-inst, .rail-add { width: 42px !important; height: 42px !important; }
   .rail-instances, .rail-bottom { gap: 7px; }
-  body:not(.mob) .app { grid-template-columns: 68px 1fr; }
+  body:not(.mob) .app { grid-template-columns: 76px 1fr; }
 }
+/* Logo: tıklayınca / üstüne gelince kare çıkmasın (kare gölge, odak halkası, düğme zemini kaldırıldı) */
+.rail .logo, .rail .logo:hover, .rail .logo:focus, .rail .logo:focus-visible, .rail .logo:active {
+  background: none !important; border: 0 !important; outline: none !important; box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent; border-radius: 0 !important; padding: 0; animation: none !important; }
+.rail .logo:hover { filter: drop-shadow(0 6px 16px rgba(var(--glow), .55)); transform: scale(1.06); }
+.rail .logo:active { transform: scale(.96); }
+.rail .logo::before, .rail .logo::after { content: none !important; }
+.rail .logo .logo-img { border-radius: 0; object-fit: contain; -webkit-user-drag: none; user-select: none; }
