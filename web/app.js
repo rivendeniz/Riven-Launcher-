@@ -1276,7 +1276,7 @@ async function pageProject(arg, q) {
   // anahtar kontrolü ve proje bilgisi aynı anda istenir
   const cfCheck = source === 'curseforge'
     ? api('/curseforge/status').catch(() => ({ configured: false })) : Promise.resolve({ configured: true });
-  const infoReq = api('/project/info?' + new URLSearchParams({ source, id, type: q.type || 'mod', ...(instId ? { instance: instId } : {}) }));
+  const infoReq = api('/project/info?' + new URLSearchParams({ source, project_id: id, type: q.type || 'mod', ...(instId ? { instance: instId } : {}) }));
   infoReq.catch(() => {});
   B.cf = await cfCheck;
   if (!B.cf.configured) return [h('button', { class: 'btn small', onclick: () => { location.hash = '#/browse?source=curseforge'; } }, icon('back', 15), 'Geri'), cfSetupPanel()];

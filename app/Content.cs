@@ -201,6 +201,11 @@ public static class Content
         var k = CfKey(); if (string.IsNullOrEmpty(k)) throw new ApiError("CurseForge API anahtarı girilmemiş.");
         try { return Net.Json(CF + path, ("x-api-key", k)); } catch (HttpRequestException e) { throw new ApiError($"CurseForge hatası ({e.Message}).", 502); }
     }
+    static JsonNode CfPost(string path, JsonNode body)
+    {
+        var k = CfKey(); if (string.IsNullOrEmpty(k)) throw new ApiError("CurseForge API anahtarı girilmemiş.");
+        try { return Net.PostJson(CF + path, body, ("x-api-key", k)); } catch (HttpRequestException e) { throw new ApiError($"CurseForge hatası ({e.Message}).", 502); }
+    }
     public static JsonObject CfStatus() => new() { ["configured"] = !string.IsNullOrEmpty(CfKey()), ["baked"] = Environment.GetEnvironmentVariable("RIVEN_CF_KEY") != null };
     public static JsonObject CfSetKey(string key)
     {
@@ -275,10 +280,12 @@ public static class Content
                 }
                 else
                 {
+                    Job["message"] = "CurseForge paket bilgisi alınıyor...";
                     var gameFilter = string.IsNullOrWhiteSpace(mcFilter) ? "" : $"&gameVersion={Uri.EscapeDataString(mcFilter)}";
                     var file = CfGet($"/mods/{pid}/files?pageSize=1&index=0&sortField=3&sortOrder=desc{gameFilter}")["data"]?.AsArray()?.FirstOrDefault();
                     if (file == null) throw new ApiError("CurseForge bu Minecraft sürümü için modpack dosyası bulamadı.");
                     var fileId = Number(file["id"], -1); if (fileId <= 0) throw new ApiError("CurseForge dosya kimliği geçersiz.");
+                    Job["message"] = "CurseForge paket ayrıntıları alınıyor...";
                     var packName = CfGet($"/mods/{pid}")["data"] as JsonObject ?? new();
                     pr = packName; var fullFile = CfGet($"/mods/{pid}/files/{fileId}")["data"] as JsonObject ?? file as JsonObject;
                     url = (string)fullFile["downloadUrl"];
@@ -289,7 +296,14 @@ public static class Content
                         throw new ApiError("Bu modpack dosyasının doğrudan indirilmesine yayıncı izin vermiyor. CurseForge sayfasından indirip tekrar deneyebilirsin.");
                     }
                     sha1 = (fullFile["hashes"] as JsonArray)?.FirstOrDefault(h => (int?)h["algo"] == 1)?["value"]?.ToString();
-                    Net.Download(url, tmp, sha1).GetAwaiter().GetResult();
+                    Job["progress"] = 0.02; Job["message"] = "CurseForge modpack arşivi indiriliyor...";
+                    long archiveBytes = 0;
+                    Net.Download(url, tmp, sha1, null, bytes =>
+                    {
+                        archiveBytes += bytes;
+                        Job["message"] = $"CurseForge paketi indiriliyor ({archiveBytes / (1024 * 1024)} MB)...";
+                    }).GetAwaiter().GetResult();
+                    Job["progress"] = 0.05; Job["message"] = "Modpack içeriği okunuyor...";
                     using var z = ZipFile.OpenRead(tmp); var entry = z.GetEntry("manifest.json") ?? throw new ApiError("Bu dosya geçerli bir CurseForge modpack'i değil.");
                     using var sr = new StreamReader(entry.Open()); var manifest = JsonNode.Parse(sr.ReadToEnd()) as JsonObject ?? throw new ApiError("CurseForge paket bilgisi okunamadı.");
                     mc = (string)manifest["minecraft"]?["version"] ?? throw new ApiError("Pakette Minecraft sürümü belirtilmemiş.");
@@ -331,17 +345,29 @@ public static class Content
     static void InstallCurseForgeFiles(JsonObject inst, JsonArray files, string projectId, JsonArray manual)
     {
         long total = 0; int n = 0; var root = Path.GetFullPath(App.InstanceDir(inst));
-        foreach (var item in files)
+        var pending = files.Where(item => (bool?)item["required"] != false)
+            .Select(item => (item, project: (long?)item["projectID"] ?? 0, file: (long?)item["fileID"] ?? 0))
+            .Where(x => x.project > 0 && x.file > 0).ToList();
+        var remoteFiles = new Dictionary<long, JsonObject>();
+        for (int offset = 0; offset < pending.Count; offset += 50)
         {
-            if ((bool?)item["required"] == false) { n++; continue; }
-            var project = (long?)item["projectID"] ?? 0; var file = (long?)item["fileID"] ?? 0; if (project <= 0 || file <= 0) continue;
-            JsonObject remote;
-            try { remote = CfGet($"/mods/{project}/files/{file}")["data"] as JsonObject; }
-            catch (HttpRequestException e) when ((int?)e.StatusCode == 404)
+            var batch = pending.Skip(offset).Take(50).ToList();
+            Job["message"] = $"CurseForge dosya bilgileri alınıyor ({Math.Min(offset + batch.Count, pending.Count)}/{pending.Count})...";
+            var ids = new JsonArray(batch.Select(x => (JsonNode)JsonValue.Create(x.file)).ToArray());
+            var data = CfPost("/mods/files", new JsonObject { ["fileIds"] = ids })["data"] as JsonArray ?? new();
+            foreach (var remote in data.OfType<JsonObject>())
+            {
+                var remoteId = Number(remote["id"], -1);
+                if (remoteId > 0) remoteFiles[remoteId] = remote;
+            }
+        }
+        foreach (var (item, project, file) in pending)
+        {
+            if (!remoteFiles.TryGetValue(file, out var remote))
             {
                 App.Log($"CurseForge modpack dosyası bulunamadı ({project}/{file}); elle indirme bağlantısı verildi.");
                 manual.Add(new JsonObject { ["title"] = $"CurseForge dosyası {project}/{file}", ["url"] = $"https://www.curseforge.com/minecraft/mc-mods/{project}/files/{file}" });
-                n++; Job["progress"] = n / (double)Math.Max(1, files.Count); continue;
+                n++; Job["progress"] = 0.05 + n / (double)Math.Max(1, pending.Count) * 0.95; continue;
             }
             var filename = (string)remote?["fileName"] ?? $"{project}-{file}.jar";
             var dest = Path.GetFullPath(Path.Combine(root, "mods", SafeName(filename, new[] { ".jar" })));
@@ -350,12 +376,17 @@ public static class Content
             if (u == null)
             {
                 manual.Add(new JsonObject { ["title"] = filename, ["url"] = $"https://www.curseforge.com/minecraft/mc-mods/{project}/files/{file}" });
-                n++; Job["progress"] = n / (double)Math.Max(1, files.Count); Job["message"] = $"Paket dosyaları denetleniyor {n}/{files.Count}"; continue;
+                n++; Job["progress"] = 0.05 + n / (double)Math.Max(1, pending.Count) * 0.95; Job["message"] = $"Paket dosyaları denetleniyor {n}/{pending.Count}"; continue;
             }
             total += (long?)remote["fileLength"] ?? 0; if (total > (2L << 30)) throw new ApiError("CurseForge modpack dosyaları 2 GB sınırını aşıyor.");
             var sha1 = (remote["hashes"] as JsonArray)?.FirstOrDefault(h => (int?)h["algo"] == 1)?["value"]?.ToString();
-            Net.Download(u, dest, sha1).GetAwaiter().GetResult();
-            n++; Job["progress"] = n / (double)Math.Max(1, files.Count); Job["message"] = $"CurseForge dosyaları {n}/{files.Count}";
+            long bytes = 0;
+            Net.Download(u, dest, sha1, null, count =>
+            {
+                bytes += count;
+                Job["message"] = $"CurseForge dosyaları {n + 1}/{pending.Count} ({bytes / (1024 * 1024)} MB)...";
+            }).GetAwaiter().GetResult();
+            n++; Job["progress"] = 0.05 + n / (double)Math.Max(1, pending.Count) * 0.95; Job["message"] = $"CurseForge dosyaları {n}/{pending.Count}";
         }
     }
     static void ExtractOverrides(ZipArchive z, string prefix, string root)
