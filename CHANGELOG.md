@@ -1,4 +1,4 @@
-## 2.2.8
+## 2.3.8
 - Modrinth / CurseForge arama sonuçlarında boş sayısal alanlar güvenli biçimde ele alınıyor.
 - JSON yazımı ve API yanıtları .NET 8 serializer resolver ayarıyla sabitlendi; boş CurseForge kimlikleri açıklayıcı hata veriyor.
 
