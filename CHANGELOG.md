@@ -1,3 +1,7 @@
+## 2.3.6
+- Lunex Vanilla önerilen sunucu alanı ve sunucu adresini kopyalama düğmesi eklendi.
+- Modrinth `.mrpack` ve CurseForge modpack kurulumu Fabric / Forge desteğiyle genişletildi.
+
 ## 2.3.5
 - Microsoft girişi: Resmi Minecraft Launcher uygulama kimliği (`00000000402b5328`) derlemeye gömülü (`app/ClientId.cs`). Kullanıcı Azure Client ID girmez, Hesap sayfasında kutu çıkmaz; giriş sayfasında uygulama "Minecraft Launcher" olarak görünür. GitHub Actions'ta `MS_CLIENT_ID` secret'ı tanımlıysa derleme sırasında bu değer kullanılır.
 - Microsoft girişi kodla: "Microsoft ile giriş yap" düğmesi launcher'da bir kod gösterir, microsoft.com/link otomatik açılır, kod girilip giriş bitince launcher kendiliğinden devam eder (v1 cihaz kodu akışı; yönlendirme adresi ya da ek Azure ayarı gerekmez).
