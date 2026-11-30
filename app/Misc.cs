@@ -88,12 +88,13 @@ public static class Instances
     }
 
     // ---- baslatma
-    public static void Launch(JsonObject inst, bool repair)
+    public static void Launch(JsonObject inst, bool repair, string quickPlayServer = null)
     {
+        if (!string.IsNullOrWhiteSpace(quickPlayServer) && !ServerList.IsValidAddress(quickPlayServer)) throw new ApiError("Sunucu adresi geçersiz.");
         lock (LaunchLock) { var id = (string)inst["id"]; if (App.Running.ContainsKey(id)) throw new ApiError("Bu instance zaten çalışıyor."); if (App.Preparing != null) throw new ApiError("Başka bir instance hazırlanıyor, bitmesini bekle."); App.Preparing = id; }
-        Task.Run(() => Worker(inst, repair));
+        Task.Run(() => Worker(inst, repair, quickPlayServer));
     }
-    static void Worker(JsonObject inst, bool repair)
+    static void Worker(JsonObject inst, bool repair, string quickPlayServer)
     {
         var iid = (string)inst["id"]; var name = (string)inst["name"];
         try
@@ -130,6 +131,7 @@ public static class Instances
             try { InstallSkinPack(inst, gd); } catch (Exception e) { App.Log("Skin oyuna aktarılamadı (oyun yine de başlıyor): " + e.Message); }
             try { Skins.SyncMojang(); } catch (Exception e) { App.Log("Skin Mojang hesabına yüklenemedi (oyun yine de başlıyor): " + e.Message); }
             var ram = (int)inst["ram"]; var cmd = Mc.BuildCommand(version, new Mc.Opts(auth.user, auth.uuid, auth.token, gd, new[] { $"-Xmx{ram}M", $"-Xms{Math.Min(ram, 2048)}M" }.Concat(App.JvmFast).ToArray()));
+            if (!string.IsNullOrWhiteSpace(quickPlayServer)) { cmd.Add("--quickPlayMultiplayer"); cmd.Add(quickPlayServer); }
             if (cmd[0] == "java" && !File.Exists("/usr/bin/java") && !Environment.GetEnvironmentVariable("PATH").Split(Path.PathSeparator).Any(d => File.Exists(Path.Combine(d, "java")) || File.Exists(Path.Combine(d, "java.exe"))))
                 throw new Exception($"{mc} için Java bulunamadı. 'Onar' ile sürümü yeniden kur (Java otomatik indirilir) veya Java yükle.");
             lock (App.DataLock) { var items = App.LoadInstances(); foreach (var it in items.OfType<JsonObject>()) if ((string)it["id"] == iid) it["last_played"] = Now(); App.WriteJson(App.InstancesFile, items); }

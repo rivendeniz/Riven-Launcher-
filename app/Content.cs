@@ -87,6 +87,7 @@ public static class Content
         o["custom_icon"] ??= false; o["icon_rev"] ??= 0;
         var c = new JsonObject(); foreach (var t in App.CTypes) c[t.Key] = Count(inst, t.Key);
         try { c["worlds"] = Directory.GetDirectories(Path.Combine(App.InstanceDir(inst), "saves")).Count(d => File.Exists(Path.Combine(d, "level.dat"))); } catch { c["worlds"] = 0; }
+        c["servers"] = ServerList.Count(inst);
         o["counts"] = c; return o;
     }
     public static void Toggle(JsonObject inst, string ctype, string f, out bool enabled)

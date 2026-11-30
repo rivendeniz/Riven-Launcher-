@@ -1,6 +1,8 @@
 ## 2.3.6
 - Lunex Vanilla önerilen sunucu alanı ve sunucu adresini kopyalama düğmesi eklendi.
 - Modrinth `.mrpack` ve CurseForge modpack kurulumu Fabric / Forge desteğiyle genişletildi.
+- Instance ekranına Minecraft sunucu listesi eklendi; Lunex Vanilla listene kaydedilebilir veya 1.21.11 instance'ından doğrudan açılabilir.
+- Lunex Vanilla kartında resmi LX görseli ve doğru web sitesi bağlantısı kullanılıyor.
 
 ## 2.3.5
 - Microsoft girişi: Resmi Minecraft Launcher uygulama kimliği (`00000000402b5328`) derlemeye gömülü (`app/ClientId.cs`). Kullanıcı Azure Client ID girmez, Hesap sayfasında kutu çıkmaz; giriş sayfasında uygulama "Minecraft Launcher" olarak görünür. GitHub Actions'ta `MS_CLIENT_ID` secret'ı tanımlıysa derleme sırasında bu değer kullanılır.

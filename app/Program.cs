@@ -251,7 +251,7 @@ public static class Program
         {
             var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Çalışan instance silinemez."); Instances.Remove(i); return Ok();
         });
-        R("POST", $"/instances/{ID}/launch", (m, q, b) => { Instances.Launch(App.GetInstance(App.ValidId(m.Groups[1].Value)), (bool?)b["repair"] == true); return Ok(); });
+        R("POST", $"/instances/{ID}/launch", (m, q, b) => { Instances.Launch(App.GetInstance(App.ValidId(m.Groups[1].Value)), (bool?)b["repair"] == true, (string)b["quick_play_server"]); return Ok(); });
         R("POST", $"/instances/{ID}/folder", (m, q, b) => { var d = App.InstanceDir(App.GetInstance(App.ValidId(m.Groups[1].Value))); Directory.CreateDirectory(d); App.OpenPath(d); return Ok(); });
         R("POST", $"/instances/{ID}/icon", (m, q, b) =>
         {
@@ -286,6 +286,22 @@ public static class Program
         R("POST", $"/instances/{ID}/worlds/delete", (m, q, b) =>
         {
             var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Oyun açıkken dünya silinemez."); Directory.Delete(Worlds.Dir(i, (string)b["folder"]), true); return Ok();
+        });
+        R("GET", $"/instances/{ID}/servers", (m, q, b) => ServerList.Get(App.GetInstance(App.ValidId(m.Groups[1].Value))));
+        R("POST", $"/instances/{ID}/servers/add", (m, q, b) =>
+        {
+            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Sunucuyu eklemek için önce oyunu kapat.");
+            return ServerList.Add(i, (string)b["name"], (string)b["address"]);
+        });
+        R("POST", $"/instances/{ID}/servers/lunex", (m, q, b) =>
+        {
+            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Lunex'i eklemek için önce oyunu kapat.");
+            return ServerList.AddLunex(i);
+        });
+        R("POST", $"/instances/{ID}/servers/delete", (m, q, b) =>
+        {
+            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Sunucuyu silmek için önce oyunu kapat.");
+            return ServerList.Delete(i, (int?)b["index"] ?? -1);
         });
 
         // Modrinth / CurseForge / modpack
