@@ -1,0 +1,34 @@
+/* Riven · cam düzeltmesi — EN SON yüklenir.
+   WebView2'de küçük yüzeylerde fareyle gezerken "hayalet gri leke" üreten backdrop-filter
+   tamamen kaldırıldı (aynı zamanda kaydırma/geçişler belirgin biçimde akıcılaştı).
+   Cam görünümü yarı saydam katmanlar + ışık gradyanlarıyla korunuyor. */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* saydamlık kaybını dengeleyen taban dolgular (cam katmanları üstte kalır) */
+.panel, .card { background-color: rgba(12, 16, 34, .52) !important; }
+.modal, .toast { background-color: rgba(14, 18, 38, .86) !important; }
+.rail, .topbar { background-color: rgba(8, 12, 26, .58) !important; }
+.statusbar { background-color: rgba(8, 12, 26, .42) !important; }
+.btn:not(.primary), .tab, .chip, .icon-btn, .who, .rail-btn, .seg { background-color: rgba(255, 255, 255, .055) !important; }
+.input, .select, textarea { background-color: rgba(0, 0, 0, .30) !important; }
+.backdrop { background-color: rgba(4, 6, 16, .60) !important; }
+.lg-card { background-color: rgba(10, 14, 32, .62) !important; }
+
+/* panel kenarındaki dönen konik ışık: çok sayıda panelde sürekli yeniden çizim yerine
+   sabit ince parıltı; yalnızca kahraman kart ve modal hareket eder */
+.panel::after, .login-card::after { animation: none !important; mix-blend-mode: normal !important; opacity: .22 !important; }
+.hero.panel::after { animation: lgSpin 22s linear infinite !important; opacity: .55 !important; }
+.modal::after { animation: lgSpin 16s linear infinite !important; opacity: .45 !important; }
+
+/* süslenmiş butonlar overflow: visible olduğundan primary parıltı şeridi taşıp gri leke gibi
+   görünüyordu; süslemeli butonlarda parıltıyı kapat */
+.ny-has-d::after { display: none !important; }
+
+/* Başarı durumları temadan bağımsız yeşil kalsın (yılbaşı temasında --g2/--glow kırmızı) */
+.chip.green { color: #34d399 !important; border-color: rgba(52, 211, 153, .38) !important;
+  background-color: rgba(52, 211, 153, .12) !important; box-shadow: none !important; }
+.chip.green svg { width: 13px; height: 13px; }
+.chip-added { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+#toasts .toast:not(.error) { border-color: rgba(52, 211, 153, .38) !important; border-left-color: #34d399 !important;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .7), 0 0 28px -8px rgba(52, 211, 153, .35) !important; }
+

@@ -2,7 +2,7 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try { if (localStorage.getItem('riven-no-glass') === '1') document.documentElement.classList.add('no-glass'); } catch (e) {}
-  const SEL = '.panel,.card,.btn,.tab,.chip,.rail-btn,.icon-btn,.row,.modal,.toast,.input,.select';
+  const SEL = '.panel,.card,.btn,.tab,.chip,.rail-btn,.icon-btn,.row,.modal,.toast,.input,.select,.tile-art';
   let raf = 0, ex = 0, ey = 0, target = null;
   const bg = document.querySelector('.bg');
   addEventListener('pointermove', (e) => {

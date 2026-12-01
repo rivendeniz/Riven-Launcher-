@@ -30,6 +30,8 @@ const AFKGame = (() => {
   const rnd = Math.random;
   const pick = (a) => a[(rnd() * a.length) | 0];
   const T_ = (s) => (typeof tr === 'function' ? tr(s) : s);
+  /* Yılbaşı teması açıkken koşucu Noel Baba olur, sahne de süslenir (ağaç, ışık zinciri, hediye, kar). */
+  const XMAS = () => { try { return document.documentElement.getAttribute('data-theme') === 'newyear'; } catch (_) { return false; } };
 
   const BIOMES = [
     { name: 'Çim Ovası', skyTop: '#3d9bff', skyBot: '#c3e8ff', hillA: '#86cd80', hillB: '#5fae5f', top: '#5dbb3c', topHi: '#92e65e',
@@ -643,6 +645,139 @@ const AFKGame = (() => {
     ctx.stroke();
   }
 
+  /* Yılbaşı sahnesi: arka planda süslü çamlar ve tepede ışık zinciri; platformlarda hediyeler ve kar. */
+  const XMAS_COLS = ['#ff4d6a', '#ffd166', '#7dd3fc', '#86efac'];
+  function snowmanSmall(x, base, s) {
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, base + 1.5, 26 * s, 5 * s, 0, 0, 6.283); ctx.fill();
+    const ball = (cy, r) => { ctx.fillStyle = '#f4f8ff'; ctx.strokeStyle = '#bcd0ea'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, cy, r, 0, 6.283); ctx.fill(); ctx.stroke(); };
+    ball(base - 12 * s, 15 * s); ball(base - 32 * s, 11 * s); ball(base - 46 * s, 8 * s);
+    ctx.fillStyle = '#e11d48'; ctx.fillRect(x - 12 * s, base - 41 * s, 24 * s, 3.4 * s);        // atkı
+    ctx.fillStyle = '#f4f2ee'; ctx.fillRect(x - 16 * s, base - 39.4 * s, 3 * s, 6 * s);
+    ctx.fillStyle = '#16213a';
+    ctx.fillRect(x - 3.6 * s, base - 48.4 * s, 2.2 * s, 2.2 * s); ctx.fillRect(x + 1.6 * s, base - 48.4 * s, 2.2 * s, 2.2 * s);
+    ctx.fillStyle = '#ff8a1f'; ctx.beginPath(); ctx.moveTo(x, base - 45.6 * s); ctx.lineTo(x + 6.4 * s, base - 44.2 * s); ctx.lineTo(x, base - 43.2 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#16213a'; ctx.fillRect(x - 1.2 * s, base - 33 * s, 2.4 * s, 2.4 * s); ctx.fillRect(x - 1.2 * s, base - 27 * s, 2.4 * s, 2.4 * s);
+    ctx.fillStyle = '#d92b2b'; ctx.fillRect(x - 8.4 * s, base - 56 * s, 16.8 * s, 3.6 * s); ctx.fillRect(x - 6.6 * s, base - 61.4 * s, 13.2 * s, 5.6 * s);
+    ctx.fillStyle = '#f7f3ee'; ctx.fillRect(x - 9 * s, base - 56.6 * s, 18 * s, 1.6 * s);
+    ctx.fillStyle = '#f7f3ee'; ctx.beginPath(); ctx.arc(x + 7.2 * s, base - 61 * s, 2.6 * s, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#6b3f1d'; ctx.fillRect(x - 20 * s, base - 36 * s, 12 * s, 2.2 * s); ctx.fillRect(x + 9 * s, base - 36 * s, 12 * s, 2.2 * s);
+  }
+  function candyCane(x, base, s) {
+    const w = 5.4 * s;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w; ctx.beginPath();
+    ctx.moveTo(x, base); ctx.lineTo(x, base - 30 * s); ctx.arc(x - w * 0.9, base - 30 * s, w * 0.9, 0, -Math.PI, true); ctx.stroke();
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = w; ctx.setLineDash([3.4 * s, 3.6 * s]); ctx.beginPath();
+    ctx.moveTo(x, base); ctx.lineTo(x, base - 30 * s); ctx.arc(x - w * 0.9, base - 30 * s, w * 0.9, 0, -Math.PI, true); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineWidth = 1.2;
+  }
+  function drawXmasBack() {
+    const groundY = H - 150;                                                   // karla kaplı tepecikler
+    ctx.fillStyle = 'rgba(236,244,255,.20)';
+    for (let i = 0; i < 6; i++) {
+      const x = mod(i * 210 + hash(i, 231) * 120 - view.cam * 0.22, W + 320) - 160;
+      const w = 170 + hash(i, 232) * 150;
+      ctx.beginPath(); ctx.ellipse(x + w / 2, groundY + 34, w / 2, 22 + hash(i, 233) * 20, 0, Math.PI, 0); ctx.fill();
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = mod(i * 260 + hash(i, 201) * 90 - view.cam * 0.22, W + 320) - 160;
+      const base = H - 150, sc = 0.7 + hash(i, 202) * 0.5, hh = 132 * sc, w = 96 * sc;
+      ctx.fillStyle = '#6b4423'; ctx.fillRect(x + w / 2 - 4 * sc, base - 12 * sc, 8 * sc, 14 * sc);
+      ctx.fillStyle = '#0f7a4f'; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + w / 2, base - hh); ctx.lineTo(x + w, base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#139a5f'; ctx.beginPath(); ctx.moveTo(x + w * 0.12, base + 2); ctx.lineTo(x + w / 2, base - hh * 0.72); ctx.lineTo(x + w * 0.88, base + 2); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.85; ctx.fillStyle = '#ffffff';                      // karla kaplı dallar
+      ctx.fillRect(x + w / 2 - 2, base - hh - 2, 4, 4);
+      ctx.fillRect(x + w * 0.18, base - hh * 0.55, w * 0.16, 3); ctx.fillRect(x + w * 0.66, base - hh * 0.38, w * 0.16, 3);
+      ctx.globalAlpha = 1;
+      for (let k = 0; k < 7; k++) {                                           // renkli ışıklar
+        const u = hash(i * 10 + k, 203), yy = base - hh * (0.1 + u * 0.78);
+        const xx = x + w / 2 + Math.sin(u * 9 + i) * w * 0.32 * (1 - u);
+        ctx.fillStyle = XMAS_COLS[k % 4];
+        ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(time * 2.4 + k + i));
+        ctx.fillRect(xx - 1.6, yy - 1.6, 3.2, 3.2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(x + w / 2 - 2.5, base - hh - 7, 5, 5);   // yıldız
+      for (let g = 0; g < 2; g++) {                                            // ağaç dibinde hediye yığını
+        const gx = x + w * (0.18 + g * 0.52), gy = base + 4, gw = 16, gh = 12;
+        ctx.fillStyle = ['#3b82f6', '#a855f7'][g]; ctx.fillRect(gx, gy - gh, gw, gh);
+        ctx.fillStyle = '#ffd166'; ctx.fillRect(gx + gw / 2 - 2, gy - gh, 4, gh);
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(gx - 1.5, gy - gh - 3.5, gw + 3, 4);
+      }
+    }
+    snowmanSmall(mod(320 - view.cam * 0.22, W + 520) - 220, groundY + 26, 1.05);   // kardan adam
+    snowmanSmall(mod(880 - view.cam * 0.22, W + 520) - 220, groundY + 22, 0.8);
+    for (let i = 0; i < 8; i++) {                                              // şeker kamışları
+      const x = mod(i * 240 + 90 - view.cam * 0.3, W + 300) - 140;
+      candyCane(x, groundY + 30, 1);
+    }
+    const span = 130, sag = 20;                                                // tepede ışık zinciri
+    const gy = (x, ph) => 8 + Math.abs(Math.sin((x / span) * Math.PI + ph)) * sag + Math.sin((x + view.cam * 0.1) * 0.012 + time * 0.7) * 2;
+    ctx.strokeStyle = 'rgba(20,90,55,.85)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = 0; x <= W + span; x += 8) { const y = gy(x, 0); if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+    for (let i = 0; i * 26 < W + span; i++) {
+      const x = i * 26, y = gy(x, 0) + 2;
+      ctx.fillStyle = XMAS_COLS[i % 4];
+      ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(time * 3 + i * 0.7));
+      ctx.fillRect(x - 1.5, y, 3, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawXmasFront() {
+    for (const p of R.plats) {                                                // platformlarda hediye paketleri, kar ve şeker kamışı
+      if (p.state === 2 || p.gate >= 0 || p.mark || p.spikes.length || p.w < 3) continue;
+      const ti = Math.floor(p.x / T);
+      const sx = p.x - view.cam, sy = p.top;
+      if (sx > W + 40 || sx + p.w * T < -40) continue;
+      if (hash(ti, 214) < 0.45) {                                             // kar örtüsü: kar kenarları
+        ctx.fillStyle = 'rgba(246,252,255,.92)';
+        for (let i = 0; i < p.w; i++) {
+          const k = hash(ti + i, 215);
+          ctx.fillRect(sx + i * T + 1, sy - 2 - (k > 0.5 ? 1 : 0), T - 2, 2 + (k > 0.72 ? 2 : 0));
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 2, sy - 4, 3, 2); ctx.fillRect(sx + p.w * T - 8, sy - 4, 3, 2);
+      }
+      if (hash(ti, 216) < 0.3) {                                              // kenarda şeker kamışı
+        candyCane(sx + (1 + Math.floor(hash(ti, 217) * (p.w - 2))) * T + 6, sy, 0.8);
+      }
+      if (hash(ti, 211) > 0.3) continue;
+      const gx = sx + (1 + hash(ti, 212) * (p.w - 2)) * T + 6;
+      const c1 = ['#e11d48', '#16a34a', '#3b82f6', '#a855f7'][(hash(ti, 213) * 4) | 0], c2 = '#ffd166', y = p.top;
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(gx - 1, y - 3, 20, 3);
+      ctx.fillStyle = c1; ctx.fillRect(gx, y - 12, 18, 12);
+      ctx.fillStyle = rgb(mix(hex(c1), [255, 255, 255], 0.25)); ctx.fillRect(gx - 1, y - 15, 20, 4);   // kapak
+      ctx.fillStyle = c2; ctx.fillRect(gx + 7, y - 15, 4, 15);                                         // kurdele
+      ctx.fillRect(gx + 4, y - 19, 4, 4); ctx.fillRect(gx + 11, y - 19, 4, 4);                        // fiyonk
+    }
+    for (let i = 0; i < 56; i++) {                                            // kar taneleri
+      const r1 = hash(i, 221), r2 = hash(i, 222), r3 = hash(i, 223);
+      const fx = mod(r1 * W - view.cam * 0.35 + Math.sin(time * 0.9 + i) * 22, W);
+      const fy = mod(r2 * H + time * (26 + r3 * 46), H);
+      ctx.globalAlpha = 0.35 + 0.5 * r3; ctx.fillStyle = '#ffffff';
+      if (r3 > 0.86) {                                                        // iri taneler: artı biçimli
+        const fs = 3 + r3 * 3;
+        ctx.fillRect(fx - fs / 2, fy - fs * 1.6, fs, fs * 3.2); ctx.fillRect(fx - fs * 1.6, fy - fs / 2, fs * 3.2, fs);
+      } else { const fs = 2 + r3 * 2; ctx.fillRect(fx, fy, fs, fs); }
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 12; i++) {                                            // gökyüzünde parıldayan yıldızlar
+      const r1 = hash(i, 241), r2 = hash(i, 242);
+      const sx = mod(r1 * W - view.cam * 0.08, W), sy = 70 + r2 * H * 0.34;
+      const tw = 0.25 + 0.75 * Math.abs(Math.sin(time * 1.6 + i * 1.7));
+      ctx.globalAlpha = tw * 0.85; ctx.fillStyle = '#fff7d6';
+      ctx.fillRect(sx - 1.2, sy - 3.2, 2.4, 6.4); ctx.fillRect(sx - 3.2, sy - 1.2, 6.4, 2.4);
+    }
+    const kp = time % 9;                                                      // ara ara kayan yıldız
+    if (kp < 1.1) {
+      const a = kp / 1.1, sx = W * (0.78 - a * 0.5), sy = 80 + a * 150;
+      ctx.globalAlpha = (1 - a) * 0.9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 34, sy - 34); ctx.stroke();
+      ctx.fillStyle = '#fff7d6'; ctx.fillRect(sx - 2, sy - 2, 5, 5);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* Dikenler: koyu kenar çizgisi, parlak renk ve tabanda kırmızı uyarı şeridi ile belirgin */
   function drawSpike(kind, x, top) {
     ctx.fillStyle = 'rgba(255,60,40,.38)'; ctx.fillRect(x + 2, top - 5, T - 4, 5);
@@ -808,10 +943,10 @@ const AFKGame = (() => {
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const f = i / n;
-      pts.push([-2 - i * (5.2 + spd * 1.6), -30 + Math.sin(time * 11 - i * 0.9) * (1.2 + i * 0.75)
-        + (air ? -a * f * 10 : f * 3) - lean * f * 8]);
+      pts.push([-2 - i * (5.2 + spd * 1.6), -34 + Math.sin(time * 11 - i * 0.9) * (1.1 + i * 0.7)
+        + (air ? -a * f * 9 : f * 1.2) - lean * f * 7]);
     }
-    for (const [wd, col] of [[6, '#c93b3b'], [3.4, '#ff6b6b']]) {
+    for (const [wd, col] of XMAS() ? [[6, '#15803d'], [3.4, '#4ade80']] : [[6, '#c93b3b'], [3.4, '#ff6b6b']]) {
       ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
       ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke();
     }
@@ -820,6 +955,12 @@ const AFKGame = (() => {
   function drawPlayer() {
     if (R.hidden) return;
     const x = R.px - view.cam, y = R.py, air = !R.onGround, ph = R.run;
+    const xm = XMAS();
+    const coat = xm ? '#d92b2b' : '#2bb5b5', coatHi = xm ? '#ff6d5c' : '#4fd6d6', beltCol = xm ? '#241014' : '#1f6f6f';
+    const armBkCol = xm ? '#b81f1f' : '#238f8f', glove = xm ? '#f7f3ee' : null;
+    const legBkCol = xm ? '#7e1515' : '#2a3a7a', bootBk = xm ? '#241014' : '#1b2248';
+    const legFrCol = xm ? '#c22424' : '#3b4fa0', bootFr = xm ? '#241014' : '#20284f';
+    const hairCol = xm ? '#f4f2ee' : '#6b4423';
     const a = clamp(R.vy / 700, -1, 1), k = (a + 1) / 2;                 // -1 yükseliyor ... +1 düşüyor
     const sin = Math.sin(ph), cos = Math.cos(ph);
     const spd = clamp(R.sf || 1, 0.7, 1.5);
@@ -842,32 +983,67 @@ const AFKGame = (() => {
     const armFk = air ? -0.45 : -(0.5 + 0.55 * Math.max(0, -sin)), armBk = air ? -0.7 : -(0.5 + 0.55 * Math.max(0, sin));
     drawScarf(air, a, lean);
     // arka kol ve bacak (koyu tonlar)
-    limb2(0, -30, 7, 6.5, armBa, 6.5, armBk, '#238f8f', '#c4936b', 4);
-    limb2(-3, -14, 9, 7, legBa, 7, legBk, '#2a3a7a', '#1b2248', 4);
+    limb2(0, -30, 7, 6.5, armBa, 6.5, armBk, armBkCol, glove || '#c4936b', 4);
+    limb2(-3, -14, 9, 7, legBa, 7, legBk, legBkCol, bootBk, 4);
     // gövde
-    ctx.fillStyle = '#2bb5b5'; ctx.fillRect(-10, -31, 20, 17);
-    ctx.fillStyle = '#4fd6d6'; ctx.fillRect(-10, -31, 20, 4);
+    ctx.fillStyle = coat; ctx.fillRect(-10, -31, 20, 17);
+    ctx.fillStyle = coatHi; ctx.fillRect(-10, -31, 20, 4);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(-10, -27, 3, 11);
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(7, -27, 3, 11);
-    ctx.fillStyle = '#1f6f6f'; ctx.fillRect(-10, -17, 20, 3);                // kemer
-    ctx.fillStyle = '#ffd24a'; ctx.fillRect(-2, -17, 4, 3);                  // toka
+    if (xm) {                                                                // Noel Baba ceketi: kürk etek, ilik ve altın düğmeler
+      ctx.fillStyle = '#f4f2ee'; ctx.fillRect(-10, -15.5, 20, 2);
+      ctx.fillStyle = '#d8d2c8'; ctx.fillRect(-10, -14.2, 20, .7);
+      ctx.fillStyle = '#8f1414'; ctx.fillRect(-10, -31, 2.2, 15.5);          // ön patlet
+      ctx.fillStyle = '#ffd24a';
+      ctx.fillRect(-1.4, -27.5, 3, 3); ctx.fillRect(-1.4, -22.5, 3, 3);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-1.4, -25.4, 3, .8);
+    }
+    ctx.fillStyle = beltCol; ctx.fillRect(-10, -18.5, 20, 3.4);              // kemer
+    ctx.fillStyle = '#ffd24a'; ctx.fillRect(-2.4, -18.5, 4.8, 3.4);          // toka
+    if (xm) { ctx.fillStyle = '#8f1414'; ctx.fillRect(-1, -17.8, 2, 2); }
     // ön bacak
-    limb2(3, -14, 9, 7, legFa, 7, legFk, '#3b4fa0', '#20284f', 4);
+    limb2(3, -14, 9, 7, legFa, 7, legFk, legFrCol, bootFr, 4);
     // kafa (hafif sekme ve gövde eğimine ters dönüş)
     ctx.save(); ctx.translate(0, -31); ctx.rotate(-lean * 0.6 + (air ? -a * 0.08 : sin * 0.03)); ctx.translate(0, 31);
     ctx.fillStyle = '#e0ac82'; ctx.fillRect(-9, -PH, 18, 14);
-    ctx.fillStyle = '#6b4423'; ctx.fillRect(-9, -PH, 18, 5); ctx.fillRect(-9, -PH + 5, 4, 4); ctx.fillRect(-9, -PH + 9, 2, 2);
+    ctx.fillStyle = hairCol; ctx.fillRect(-9, -PH, 18, 5); ctx.fillRect(-9, -PH + 5, 4, 4); ctx.fillRect(-9, -PH + 9, 2, 2);
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-9, -PH, 18, 1);
-    const blink = (time % 3.4) < 0.11;
-    if (blink) { ctx.fillStyle = '#3a2a2a'; ctx.fillRect(2, -PH + 8, 6, 1.5); }
-    else {
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(2, -PH + 6, 6, 4);
-      ctx.fillStyle = '#2a2a55'; ctx.fillRect(air && a < 0 ? 5 : 5, -PH + 6 + (air && a > 0.3 ? 1 : 0), 3, 4);
+    if (xm) {                                                                // Noel Baba yüzü: dolgun sakal, bıyık, allık
+      ctx.fillStyle = 'rgba(240,110,110,.32)'; ctx.fillRect(3, -PH + 7.6, 4.6, 1.8);
+      ctx.fillStyle = '#f4f2ee'; ctx.fillRect(-9, -PH + 9.8, 16, 5.8);     // sakal
+      ctx.fillStyle = '#e8e3d8'; ctx.fillRect(-7, -PH + 13.6, 12, 1.2);    // sakal gölgesi
+      ctx.fillStyle = '#f9f7f2'; ctx.fillRect(-8.4, -PH + 8.2, 6.6, 2); ctx.fillRect(0.6, -PH + 8.2, 7, 2);   // bıyık
+      ctx.fillStyle = '#c22a2a'; ctx.fillRect(2.8, -PH + 10.3, 4.6, 1.5); // ağız (bıyığın altında)
+      ctx.fillStyle = '#f7f4ef'; ctx.fillRect(2, -PH + 2.2, 6.6, 1.6);     // beyaz kaş
     }
-    ctx.fillStyle = '#c9855f'; ctx.fillRect(-1, -PH + 11, 5, 1.5);           // ağız
+    const eyeY = -PH + (xm ? 4.2 : 6);
+    const blink = (time % 3.4) < 0.11;
+    if (blink) { ctx.fillStyle = '#3a2a2a'; ctx.fillRect(2, eyeY + 2, 6, 1.5); }
+    else {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(2, eyeY, 6, 4);
+      ctx.fillStyle = '#2a2a55'; ctx.fillRect(5, eyeY + (air && a > 0.3 ? 1 : 0), 3, 4);
+      if (xm) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(5.4, eyeY + .4 + (air && a > 0.3 ? 1 : 0), 1.2, 1.2); }
+    }
+    if (xm) {                                                                // patates burun
+      ctx.fillStyle = '#e88b8b'; ctx.fillRect(7, -PH + 5.8, 3.8, 2.6);
+      ctx.fillStyle = '#d97777'; ctx.fillRect(7, -PH + 8, 3.8, .6);
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(7.6, -PH + 6.2, 1.2, 1.2);
+    }
+    if (!xm) { ctx.fillStyle = '#c9855f'; ctx.fillRect(-1, -PH + 11, 5, 1.5); }   // ağız
+    if (xm) {                                                                // Noel Baba şapkası: kalın kürk, kıvrık uç, iri ponpon
+      ctx.fillStyle = '#f7f3ee'; ctx.fillRect(-11, -PH - 6, 22, 5.2);
+      ctx.fillStyle = '#e2dcd0'; ctx.fillRect(-11, -PH - 1.2, 22, 1.2);
+      ctx.fillStyle = '#d92b2b'; ctx.fillRect(-9, -PH - 15, 18, 9.4);
+      ctx.fillStyle = '#ff6d5c'; ctx.fillRect(-9, -PH - 15, 18, 2);
+      ctx.fillStyle = '#b81f1f'; ctx.fillRect(-9, -PH - 6.4, 18, 1);
+      ctx.fillStyle = '#d92b2b'; ctx.fillRect(-3, -PH - 19.4, 14, 5) ; ctx.fillRect(7, -PH - 22.4, 11, 5);
+      ctx.fillStyle = '#ff6d5c'; ctx.fillRect(-3, -PH - 19.4, 14, 1.2);
+      ctx.beginPath(); ctx.arc(20, -PH - 21.4, 4, 0, 6.283); ctx.fillStyle = '#f7f3ee'; ctx.fill();
+      ctx.beginPath(); ctx.arc(18.8, -PH - 22.4, 1.3, 0, 6.283); ctx.fillStyle = '#ffffff'; ctx.fill();
+    }
     ctx.restore();
     // ön kol
-    limb2(0, -30, 7, 6.5, armFa, 6.5, armFk, '#2bb5b5', '#e0ac82', 4);
+    limb2(0, -30, 7, 6.5, armFa, 6.5, armFk, coat, glove || '#e0ac82', 4);
     ctx.restore();
   }
 
@@ -972,6 +1148,7 @@ const AFKGame = (() => {
     drawMid(A, 1 - t, idx); drawMid(B, t, nxt);
     drawLife(1 - t, idx); drawLife(t, nxt);
     drawAmbient(A.amb, 1 - t); drawAmbient(B.amb, t);
+    if (XMAS()) drawXmasBack();
     drawLiquid(col('floor'), col('floorHi'));
 
     for (const p of R.plats) drawPlat(p);
@@ -990,6 +1167,8 @@ const AFKGame = (() => {
     const fog = ctx.createLinearGradient(0, LIQ_Y - 70, 0, H);
     fog.addColorStop(0, rgba(col('floorHi'), 0)); fog.addColorStop(1, rgba(col('floorHi'), 0.3));
     ctx.fillStyle = fog; ctx.fillRect(0, LIQ_Y - 70, W, H - LIQ_Y + 70);
+
+    if (XMAS()) drawXmasFront();
 
     { ctx.save(); if (R.inv > 0 && Math.floor(R.inv * 14) % 2 === 0) ctx.globalAlpha = 0.35; drawPlayer(); ctx.restore(); }
 

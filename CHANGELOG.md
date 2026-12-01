@@ -1,3 +1,11 @@
+## 2.4.0
+- Oyun çökünce otomatik teşhis: çökme raporu, JVM `hs_err` ve `latest.log` incelenir; "sorunu otomatik düzelteyim mi?" penceresi teknik detaylarla açılır. RAM artırma, modları kapatma, sürümü onarma ve tekrar deneme önerileri tek tıkla uygulanır; oyun launcher kapalıyken çöktüyse sonraki açılışta yakalanır.
+- `riven_core` DLL bulunamazsa dahili C# çekirdeği devreye girer; oyun başlatma, hash/UUID, skin dönüştürme ve tüm özellikler çalışmaya devam eder.
+- Hesap sayfasındaki 3D karakter düzeltildi: kenar çatlakları giderildi, katmanlar dışa taşınmıyor, döndürme zaman tabanlı ve akıcı.
+- Arayüz performansı: sahne arka planı hedef ~120 FPS'e çıkarıldı, sekme gizliyken çizim durur, gereksiz yeniden çizimler kaldırıldı.
+- Sunucular bölümü: instance kendi `servers.dat` dosyasını kullanır; Lunex "Minecraft listende" durumu tema renginden bağımsız yeşil görünür. Ana sayfa Lunex kartından "RIVEN PARTNERİ" etiketi kaldırıldı.
+- Yılbaşı stüdyosu hazır kombinleri animasyonlu uygulanır; yeni yıl temalı logo ve süs görselleri eklendi.
+
 ## 2.3.10
 - Mod/proje ayrıntı sayfasına uyumlu sürüm listeleri, galeri ve kurulu sürüm bilgisi eklendi; eksik API alanlarının arayüzü çökertmesi önlendi.
 

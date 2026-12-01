@@ -208,8 +208,11 @@ public static class Content
                         ["date"] = (string)f?["fileDate"], ["filename"] = (string)f?["fileName"] });
                 }
             }
+            string body = null;
+            try { body = (string)CfGet($"/mods/{modId}/description")["data"]; } catch { /* açıklama alınamadı: özet yeterli */ }
             result = new JsonObject { ["type"] = ptype, ["title"] = (string)m["name"], ["author"] = (string)m["authors"]?[0]?["name"] ?? "",
-                ["description"] = (string)m["summary"], ["downloads"] = Number(m["downloadCount"]), ["icon"] = (string)m["logo"]?["url"],
+                ["description"] = (string)m["summary"], ["summary"] = (string)m["summary"], ["body"] = body, ["body_format"] = "html",
+                ["downloads"] = Number(m["downloadCount"]), ["icon"] = (string)m["logo"]?["url"],
                 ["url"] = (string)m["links"]?["websiteUrl"], ["versions"] = versions, ["gallery"] = gallery };
         }
         else
@@ -233,7 +236,8 @@ public static class Content
             }
             result = new JsonObject { ["type"] = ptype, ["title"] = (string)p["title"],
                 ["author"] = (string)team.FirstOrDefault(x => (string)x?["role"] == "Owner")?["user"]?["username"] ?? "",
-                ["description"] = (string)p["description"], ["body"] = (string)p["body"], ["downloads"] = Number(p["downloads"]),
+                ["description"] = (string)p["description"], ["summary"] = (string)p["description"],
+                ["body"] = (string)p["body"], ["body_format"] = "markdown", ["downloads"] = Number(p["downloads"]),
                 ["followers"] = Number(p["followers"]), ["icon"] = CdnIcon(p["icon_url"]), ["url"] = $"https://modrinth.com/{ptype}/{(string)p["slug"]}",
                 ["categories"] = p["categories"]?.DeepClone(), ["versions"] = versions, ["gallery"] = gallery };
         }

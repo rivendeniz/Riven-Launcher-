@@ -191,3 +191,12 @@ html.no-glass .panel::before, html.no-glass .card::before, html.no-glass .modal:
   border: 1px solid rgba(255,255,255,.22) !important; box-shadow: var(--lq-edge), var(--lq-drop) !important;
 }
 .lg-plate { background: rgba(8,10,28,.55); } .lg-input { background: rgba(0,0,0,.34); }
+
+/* ---- Üst çubuk: sürüm etiketi (sağ üst) ---- */
+.ver-tag {
+  align-self: center; padding: 6px 11px; border-radius: 999px; pointer-events: none; user-select: none;
+  font: 700 11.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .03em; white-space: nowrap;
+  color: var(--text-2); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+html[data-theme="newyear"] .ver-tag { color: var(--ny-gold2); border-color: rgba(255,209,102,.28); background: rgba(255,209,102,.07); }

@@ -143,6 +143,41 @@ function confirmDialog(text, okLabel = 'Evet') {
   });
 }
 
+/* ------------------------------------------------------------ çökme analizi */
+let crashShown = '', crashClose = null;
+function crashModal(c) {
+  const key = `${c.instance_id}|${c.at}`;
+  if (crashShown === key) return;
+  crashShown = key;
+  if (crashClose) { try { crashClose(); } catch (_) { /* eski pencere zaten kapalı */ } }
+  const rows = [
+    h('p', {}, h('b', {}, c.title || 'Bilinmeyen sorun')),
+    h('p', { class: 'muted' }, c.detail || 'Oyun beklenmedik biçimde kapandı.'),
+  ];
+  if (c.advice) rows.push(h('p', { class: 'crash-advice' }, icon('bolt', 14), h('span', {}, c.advice)));
+  rows.push(h('div', { class: 'crash-meta' },
+    h('span', {}, 'Instance: ', h('b', {}, c.name || c.instance_id)),
+    h('span', {}, 'Çıkış kodu: ', h('b', {}, String(c.rc))),
+    c.mods ? h('span', {}, h('b', {}, String(c.mods)), ' mod') : null,
+    c.ram ? h('span', {}, h('b', {}, c.ram + ' MB'), ' RAM') : null));
+  if (c.detail_log) rows.push(h('details', { class: 'crash-more' },
+    h('summary', {}, 'Teknik detaylar'), h('pre', { class: 'crash-log' }, c.detail_log)));
+  const dismiss = (close) => { close(); api('/crash/dismiss', { method: 'POST' }).catch(() => {}); };
+  const actions = [
+    { label: 'Klasörü aç', fn: () => api(`/instances/${c.instance_id}/folder`, { method: 'POST' }).catch(() => {}) },
+    { label: c.fix ? 'Şimdi değil' : 'Kapat', fn: dismiss },
+  ];
+  if (c.fix) actions.push({ label: c.fix.label || 'Evet, otomatik düzelt', cls: 'primary', fn: async (close) => {
+    close();
+    try {
+      await api(`/instances/${c.instance_id}/crash/fix`, { method: 'POST', body: { action: c.fix.action } });
+      toast('Düzeltme uygulandı, oyun yeniden başlatılıyor…');
+    } catch (e) { toast(e.message, 'error'); }
+    pollOnce();
+  } });
+  crashClose = openModal(c.fix ? 'Oyun çöktü — sorunu otomatik düzelteyim mi?' : 'Oyun çöktü', rows, actions);
+}
+
 /* ------------------------------------------------------------ durum / anket */
 let S = { status: 'Bağlanıyor...', progress: 0, running: [], preparing: null,
   account: { name: 'Oyuncu', mode: 'offline' } };
@@ -191,6 +226,7 @@ async function pollOnce() {
     const s = await api('/state?since=' + logIdx);
     S = s;
     logIdx = s.log_idx;
+    if (s.crash) crashModal(s.crash);
     if (s.lang && s.lang !== LANG) setLang(s.lang, false);
     if (s.theme && (s.theme !== currentTheme || (s.theme === 'custom' && s.accent !== currentAccent))) applyTheme(s.theme, s.accent);
     for (const l of s.logs) {
@@ -225,7 +261,9 @@ function schedulePoll() {
 let whoKey = '';
 function renderTopbar() {
   const a = S.account || {};
-  const key = `${a.name}|${a.mode}|${typeof skinRev === 'undefined' ? 0 : skinRev}`;
+  const greet = document.getElementById('home-greet');
+  if (greet) greet.textContent = `Merhaba, ${a.name || 'Oyuncu'}`;
+  const key = `${a.name}|${a.mode}|${S.app_version || ''}|${typeof skinRev === 'undefined' ? 0 : skinRev}`;
   const bar = $('#topbar');
   if (key === whoKey && bar.children.length) return;
   whoKey = key;
@@ -233,7 +271,8 @@ function renderTopbar() {
     h('button', { class: 'who', title: 'Hesap ayarları', onclick: () => { location.hash = '#/account'; } },
       h('span', { class: 'mini' }, skinHead(skinFor(a.name || ''), 26)), h('span', {}, a.name || 'Oyuncu')),
     h('button', { class: 'fps-btn', title: '1.21.11 için en iyi FPS modlarını otomatik kur', onclick: fpsBoost },
-      icon('bolt', 15, true), 'FPS'));
+      icon('bolt', 15, true), 'FPS'),
+    ...(S.app_version ? [h('span', { class: 'ver-tag', title: 'Launcher sürümü' }, 'v' + S.app_version)] : []));
 }
 
 function buildStatusbar() {
@@ -377,6 +416,7 @@ async function launch(id, repair = false, quickPlayServer = '') {
 }
 
 async function joinLunex(preferredId = null) {
+  if (typeof preferredId !== 'string') preferredId = null;   // tıklama olayı parametre olarak gelirse yoksay
   try {
     const candidates = [...(CACHE.instances || [])].filter((i) => i.mc_version === '1.21.11');
     let inst = candidates.find((i) => i.id === preferredId) || candidates
@@ -385,9 +425,15 @@ async function joinLunex(preferredId = null) {
       const created = await api('/instances', { method: 'POST', body: { name: 'Lunex Vanilla', mc_version: '1.21.11', loader: 'vanilla', color: 3, icon_key: 'star' } });
       inst = created.instance; await loadInstances();
     }
-    await api(`/instances/${inst.id}/servers/lunex`, { method: 'POST' });
+    /* listeye ekleme başarısız olsa bile (oyun açık vb.) doğrudan bağlanmayı engelleme */
+    try { await api(`/instances/${inst.id}/servers/lunex`, { method: 'POST' }); } catch (_) { /* sunucu listesine eklenemedi */ }
     await launch(inst.id, false, 'lunexvanilla.com');
   } catch (e) { toast(e.message, 'error'); }
+}
+
+async function connectServer(id, address) {
+  if (!address) return;
+  await launch(id, false, address);
 }
 
 async function copyServerAddress(address) {
@@ -457,14 +503,14 @@ function newTile() {
 async function pageHome() {
   const instances = await loadInstances();
   const nodes = [h('header', { class: 'page-head' },
-    h('div', {}, h('h1', {}, `Merhaba, ${S.account.name}`), h('p', { class: 'sub' }, 'Bugün hangi dünyaya dalıyoruz?')),
+    h('div', {}, h('h1', { id: 'home-greet' }, `Merhaba, ${S.account.name}`), h('p', { class: 'sub' }, 'Bugün hangi dünyaya dalıyoruz?')),
     h('button', { class: 'btn primary', onclick: newInstanceModal }, icon('plus', 18), 'Yeni instance'))];
 
   nodes.push(h('section', { class: 'panel lunex-card' },
     h('div', { class: 'lunex-art', 'aria-hidden': 'true' },
       h('img', { class: 'lunex-logo', src: '/lunex-logo.png', alt: 'Lunex Vanilla LX logosu' })),
     h('div', { class: 'lunex-copy' },
-      h('div', { class: 'lunex-kicker' }, h('span', { class: 'lunex-live' }), 'ÖNERİLEN SUNUCU  ·  RIVEN PARTNERİ'),
+      h('div', { class: 'lunex-kicker' }, h('span', { class: 'lunex-live' }), 'ÖNERİLEN SUNUCU'),
       h('h2', {}, 'Lunex Vanilla'),
       h('p', {}, 'Topluluğa katıl, macerana birlikte devam et.'),
       h('div', { class: 'lunex-meta' }, h('span', {}, icon('globe', 15), 'Minecraft Java'),
@@ -648,11 +694,12 @@ async function pageInstance(id) {
     } }, icon('trash', 17)))) : [];
 
   const serverRows = isServer ? items.map((server) => h('div', { class: 'panel row server-row' },
-    h('div', { class: 'thumb server-thumb' }, icon('globe', 21)),
+    h('div', { class: 'thumb server-thumb' }, server.icon ? h('img', { class: 'server-ico', src: server.icon, alt: '' }) : icon('globe', 21)),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, server.name),
       h('div', { class: 'row-sub server-address' }, server.address)),
     server.lunex ? h('span', { class: 'chip tiny green' }, 'Önerilen') : null,
     h('button', { class: 'btn small', onclick: () => copyServerAddress(server.address) }, icon('copy', 14), 'Adresi kopyala'),
+    h('button', { class: 'btn small', title: 'Sunucuya doğrudan bağlan', onclick: () => connectServer(id, server.address) }, icon('play', 14, true), 'Katıl'),
     h('button', { class: 'icon-btn', title: 'Sunucuyu listeden sil', onclick: async () => {
       if (!(await confirmDialog(`"${server.name}" Minecraft sunucu listesinden silinsin mi?`, 'Sil'))) return;
       try { await api(`/instances/${id}/servers/delete`, { method: 'POST', body: { index: server.source_index } }); toast('Sunucu listeden silindi'); route(); }
@@ -704,10 +751,10 @@ async function pageInstance(id) {
         h('img', { class: 'lunex-server-logo', src: '/lunex-logo.png', alt: 'Lunex Vanilla LX logosu' }),
         h('div', { class: 'lunex-server-copy' }, h('div', { class: 'lunex-kicker' }, 'ÖNERİLEN SUNUCU'),
           h('h3', {}, 'Lunex Vanilla'), h('code', {}, 'lunexvanilla.com'),
-          h('p', {}, data.lunex_saved ? 'Bu sunucu bu instance’ın Minecraft listesinde kayıtlı.' : 'Minecraft sunucu listene ekle veya doğrudan bağlan.')),
+          h('p', {}, data.lunex_saved ? 'Sunucu Minecraft listende hazır; direkt giriş yapabilirsin.' : 'Minecraft sunucu listene ekle veya doğrudan bağlan.')),
         h('div', { class: 'lunex-server-actions' },
-          data.lunex_saved ? h('span', { class: 'chip green' }, 'Minecraft listene eklendi') : h('button', { class: 'btn', onclick: async () => {
-            try { await api(`/instances/${id}/servers/lunex`, { method: 'POST' }); toast('Lunex Minecraft listene eklendi'); route(); }
+          data.lunex_saved ? h('span', { class: 'chip green chip-added', title: 'Sunucu Minecraft sunucu listende kayıtlı' }, icon('check', 13), 'Minecraft listende') : h('button', { class: 'btn', onclick: async () => {
+            try { await api(`/instances/${id}/servers/lunex`, { method: 'POST' }); toast('Lunex Vanilla Minecraft listene eklendi'); route(); }
             catch (e) { toast(e.message, 'error'); }
           } }, icon('plus', 15), 'Oyuna ekle'),
           h('button', { class: 'btn primary lunex-join', disabled: S.mobile || !!S.preparing || S.running.includes(id), onclick: () => joinLunex(id) }, icon('play', 15, true), 'Direkt giriş yap'),
@@ -1652,13 +1699,9 @@ async function pageAccount() {
       cid ? h('label', {}, 'Client ID', cid) : null, startDevice, codeBox, msg);
   }
 
-  const skins = await skinSection(a);
   const themes = themePanel();
   const gameUi = gameUiPanel();
-  const connections = await connectionsCard();
-  const hud = await hudCard();
-  const discord = await discordCard();
-  const friends = await friendsCard();
+  const [skins, connections, hud, discord, friends] = await Promise.all([skinSection(a), connectionsCard(), hudCard(), discordCard(), friendsCard()]);
   return [h('header', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Riven Launcher'),
     h('p', { class: 'sub' }, 'Hesap ve Discord • Token\'lar ve API anahtarları düz dosyaya yazılmaz, sistem kimlik deposunda tutulur.'))),
   h('div', { style: 'display:flex;flex-direction:column;gap:18px' }, skins, themes, gameUi,
@@ -1740,10 +1783,10 @@ async function discordCard() {
   const instancesReady = loadInstances().catch(() => {});   // durum ve instance'lar paralel yüklensin
   await pollOnce();
   renderTopbar();
-  startScene();
   showLogin();
+  /* arka plan shader'ı derlenirken karşılama ekranı donmasın: sayfa hemen çizilir, sahne karşılama bitince başlar */
+  (window.__welcomeDone || Promise.resolve()).then(() => setTimeout(startScene, 250));
   await instancesReady;
-  if (window.__welcomeDone) await window.__welcomeDone;   // karşılama ekranı akıcı oynasın: ana sayfa onun sonunda çizilir
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', () => { api('/bye', { method: 'POST', keepalive: true }).catch(() => {}); });
   schedulePoll();

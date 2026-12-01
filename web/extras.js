@@ -310,13 +310,13 @@ function startScene() {
 }
 
 /* ------------------------------------------------------------ 3B Minecraft karakteri (CSS 3D) */
-const MC_PARTS = [  // x,y: parçanın merkezi / üst ucu (texel), sw: yürüme sallanması yönü, g: ikinci katman payı
-  { k: 'head', w: 8, h: 8, d: 8, u: 0, v: 0, ou: 32, ov: 0, x: 0, y: 0, sw: 0, g: 1 },
-  { k: 'body', w: 8, h: 12, d: 4, u: 16, v: 16, ou: 16, ov: 32, x: 0, y: 8, sw: 0, g: .5 },
-  { k: 'ra', w: 4, h: 12, d: 4, u: 40, v: 16, ou: 40, ov: 32, x: -6, y: 8, sw: 1, g: .5 },
-  { k: 'la', w: 4, h: 12, d: 4, u: 32, v: 48, ou: 48, ov: 48, x: 6, y: 8, sw: -1, g: .5 },
-  { k: 'rl', w: 4, h: 12, d: 4, u: 0, v: 16, ou: 0, ov: 32, x: -2, y: 20, sw: -1, g: .5 },
-  { k: 'll', w: 4, h: 12, d: 4, u: 16, v: 48, ou: 0, ov: 48, x: 2, y: 20, sw: 1, g: .5 },
+const MC_PARTS = [  // x,y: parçanın merkezi / üst ucu (texel), sw: yürüme sallanması yönü, ou/ov: ikinci (şapka) katman
+  { k: 'head', w: 8, h: 8, d: 8, u: 0, v: 0, ou: 32, ov: 0, x: 0, y: 0, sw: 0 },
+  { k: 'body', w: 8, h: 12, d: 4, u: 16, v: 16, ou: 16, ov: 32, x: 0, y: 8, sw: 0 },
+  { k: 'ra', w: 4, h: 12, d: 4, u: 40, v: 16, ou: 40, ov: 32, x: -6, y: 8, sw: 1 },
+  { k: 'la', w: 4, h: 12, d: 4, u: 32, v: 48, ou: 48, ov: 48, x: 6, y: 8, sw: -1 },
+  { k: 'rl', w: 4, h: 12, d: 4, u: 0, v: 16, ou: 0, ov: 32, x: -2, y: 20, sw: -1 },
+  { k: 'll', w: 4, h: 12, d: 4, u: 16, v: 48, ou: 0, ov: 48, x: 2, y: 20, sw: 1 },
 ];
 let _defSkin = null;
 function defaultSkin() {  // skin bulunamazsa çizilen varsayılan karakter
@@ -340,22 +340,23 @@ function mcFigure(S = 9) {
   const fig = h('div', { class: 'mc-fig' });
   const scene = h('div', { class: 'mc-scene', style: `width:${S * 20}px;height:${S * 36}px` },
     h('div', { class: 'mc-floor' }), fig);
-  let swings = [], ry = -32, drag = null, tex = '', slim = false;
+  let swings = [], ry = -32, rx = -9, drag = null, tex = '', slim = false;
 
-  function box(w, hh, d, u, v, g) {
+  function box(w, hh, d, u, v, off = 0) {   // yüzler tam texel ölçüsünde; 0.2px dışa itme kenar çatlaklarını kapatır
+    const e = .2 + off;
     const faces = [
-      [u + d, v + d, w, hh, `translateZ(${(d + g) / 2 * S}px)`],
-      [u + 2 * d + w, v + d, w, hh, `rotateY(180deg) translateZ(${(d + g) / 2 * S}px)`],
-      [u, v + d, d, hh, `rotateY(-90deg) translateZ(${(w + g) / 2 * S}px)`],
-      [u + d + w, v + d, d, hh, `rotateY(90deg) translateZ(${(w + g) / 2 * S}px)`],
-      [u + d, v, w, d, `rotateX(90deg) translateZ(${(hh + g) / 2 * S}px)`],
-      [u + d + w, v, w, d, `rotateX(-90deg) translateZ(${(hh + g) / 2 * S}px)`],
+      [u + d, v + d, w, hh, `translateZ(${d / 2 * S + e}px)`],
+      [u + 2 * d + w, v + d, w, hh, `rotateY(180deg) translateZ(${d / 2 * S + e}px)`],
+      [u, v + d, d, hh, `rotateY(-90deg) translateZ(${w / 2 * S + e}px)`],
+      [u + d + w, v + d, d, hh, `rotateY(90deg) translateZ(${w / 2 * S + e}px)`],
+      [u + d, v, w, d, `rotateX(90deg) translateZ(${hh / 2 * S + e}px)`],
+      [u + d + w, v, w, d, `rotateX(-90deg) translateZ(${hh / 2 * S + e}px)`],
     ];
     return h('div', { class: 'mc-box' }, faces.map(([fx, fy, rw, rh, tr]) => {
-      const fw = (rw + g) * S, fh = (rh + g) * S, kx = fw / rw, ky = fh / rh;
+      const fw = rw * S, fh = rh * S;
       return h('div', { class: 'mc-face', style: `width:${fw}px;height:${fh}px;left:${-fw / 2}px;top:${-fh / 2}px;` +
-        `background-image:url("${tex}");background-size:${64 * kx}px ${64 * ky}px;` +
-        `background-position:${-fx * kx}px ${-fy * ky}px;transform:${tr}` });
+        `background-image:url("${tex}");background-size:${64 * S}px ${64 * S}px;` +
+        `background-position:${-fx * S}px ${-fy * S}px;transform:${tr}` });
     }));
   }
 
@@ -365,7 +366,7 @@ function mcFigure(S = 9) {
       const arm = p.k === 'ra' || p.k === 'la';
       const w = slim && arm ? 3 : p.w, px = arm ? Math.sign(p.x) * (4 + w / 2) : p.x;
       const limb = h('div', { class: 'mc-limb', style: `transform:translate3d(0,${p.h / 2 * S}px,0)` },
-        box(w, p.h, p.d, p.u, p.v, 0), box(w, p.h, p.d, p.ou, p.ov, p.g));
+        box(w, p.h, p.d, p.u, p.v), box(w, p.h, p.d, p.ou, p.ov, Math.max(.35, S * .06)));
       const pivot = h('div', { class: 'mc-pivot' }, limb);
       pivot._pos = `translate3d(${px * S}px,${(p.y - 16) * S}px,0)`; pivot._sw = p.sw;
       pivot.style.transform = pivot._pos;
@@ -391,18 +392,24 @@ function mcFigure(S = 9) {
   }
 
   const born = performance.now();
-  let seen = false;
+  let seen = false, prev = born;
   (function loop(now) {
     if (scene.isConnected) seen = true; else if (seen || now - born > 6000) return;
     requestAnimationFrame(loop);
     if (document.hidden) return;
-    if (drag === null) ry += .45;
+    if (drag === null) ry += Math.min(now - prev, 100) * .027;   // zaman tabanlı: her yenileme hızında akıcı
+    prev = now;
     const sw = Math.sin(now / 520) * 9;
-    fig.style.transform = `rotateX(-9deg) rotateY(${ry}deg)`;
+    fig.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     swings.forEach((p) => { p.style.transform = `${p._pos} rotateX(${p._sw * sw}deg)`; });
   })(born);
-  scene.addEventListener('pointerdown', (e) => { drag = e.clientX; scene.setPointerCapture(e.pointerId); scene.classList.add('grab'); });
-  scene.addEventListener('pointermove', (e) => { if (drag !== null) { ry += (e.clientX - drag) * .8; drag = e.clientX; } });
+  scene.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; scene.setPointerCapture(e.pointerId); scene.classList.add('grab'); });
+  scene.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    ry += (e.clientX - drag.x) * .8;
+    rx = Math.max(-80, Math.min(80, rx + (e.clientY - drag.y) * .6));
+    drag = { x: e.clientX, y: e.clientY };
+  });
   const up = () => { drag = null; scene.classList.remove('grab'); };
   scene.addEventListener('pointerup', up); scene.addEventListener('pointercancel', up);
   setSkin(defaultSkin());
@@ -677,19 +684,16 @@ function showLogin() {
 
   if (reduce) return;
   let raf = 0, ev = null;
-  const SEL = '.panel, .card, .row, .stat, .tile-art';
+  const SEL = '.tile-art';
   function apply() {
     raf = 0; if (!ev) return;
     const el = ev.target.closest && ev.target.closest(SEL);
     if (!el) return;
     const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
-    el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-    el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-    if (el.classList.contains('tile-art')) {
-      el.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', ((.5 - py) * 14).toFixed(2) + 'deg');
-    }
+    el.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', ((.5 - py) * 14).toFixed(2) + 'deg');
   }
   document.addEventListener('pointermove', (e) => { ev = e; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
   document.addEventListener('pointerout', (e) => {

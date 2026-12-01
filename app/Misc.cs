@@ -91,7 +91,7 @@ public static class Instances
     public static void Launch(JsonObject inst, bool repair, string quickPlayServer = null)
     {
         if (!string.IsNullOrWhiteSpace(quickPlayServer) && !ServerList.IsValidAddress(quickPlayServer)) throw new ApiError("Sunucu adresi geçersiz.");
-        lock (LaunchLock) { var id = (string)inst["id"]; if (App.Running.ContainsKey(id)) throw new ApiError("Bu instance zaten çalışıyor."); if (App.Preparing != null) throw new ApiError("Başka bir instance hazırlanıyor, bitmesini bekle."); App.Preparing = id; }
+        lock (LaunchLock) { var id = (string)inst["id"]; if (App.Running.ContainsKey(id)) throw new ApiError("Bu instance zaten çalışıyor."); if (App.Preparing != null) throw new ApiError("Başka bir instance hazırlanıyor, bitmesini bekle."); App.Preparing = id; Crash.ClearFor(id); }
         Task.Run(() => Worker(inst, repair, quickPlayServer));
     }
     static void Worker(JsonObject inst, bool repair, string quickPlayServer)
@@ -137,14 +137,18 @@ public static class Instances
             lock (App.DataLock) { var items = App.LoadInstances(); foreach (var it in items.OfType<JsonObject>()) if ((string)it["id"] == iid) it["last_played"] = Now(); App.WriteJson(App.InstancesFile, items); }
             App.Status = "Oyun çalışıyor: " + name; App.ProgValue = 0; App.ProgMax = 1; App.Log($"Başlatılıyor: {name} ({version}) - {auth.user}");
             lock (LaunchLock) { App.Running[iid] = 0; App.RunStarted[iid] = DateTime.UtcNow; App.Preparing = null; }
-            int rc = Native.Run(cmd, gd, l => App.Log($"[{name}] {l}"), pid => { lock (LaunchLock) App.Running[iid] = pid; });
+            var runStart = DateTime.UtcNow; var runLines = new List<string>();
+            int rc = Native.Run(cmd, gd, l => { lock (runLines) { runLines.Add(l); if (runLines.Count > 500) runLines.RemoveAt(0); } App.Log($"[{name}] {l}"); }, pid => { lock (LaunchLock) App.Running[iid] = pid; });
             App.Log($"{name} kapandı (çıkış kodu {rc}).");
+            List<string> tail; lock (runLines) tail = runLines.ToList();
+            Crash.FromRun(inst, gd, rc, runStart, tail);
         }
-        catch (Exception e) { App.Log($"HATA ({name}): {e.Message}"); App.Status = "Hata, konsola bak"; }
+        catch (Exception e) { App.Log($"HATA ({name}): {e.Message}"); App.Status = "Hata, konsola bak"; Crash.FromError(inst, e.Message); }
         finally
         {
             lock (LaunchLock) { App.Running.Remove(iid); App.RunStarted.Remove(iid); if (App.Preparing == iid) App.Preparing = null; }
             if (App.Running.Count == 0 && App.Preparing == null && !App.Status.StartsWith("Hata")) { App.Status = "Hazır"; App.ProgValue = 0; App.ProgMax = 1; }
+            if (Crash.PendingName(iid) != null) App.Status = "Oyun çöktü: " + name;
         }
     }
 }

@@ -13,7 +13,8 @@ namespace Riven;
 
 public class ApiError : Exception { public int Code; public ApiError(string m, int code = 400) : base(m) { Code = code; } }
 
-// ----- C++ cekirdek (riven_core.dll / libriven_core.so)
+// ----- Yerel cekirdek (riven_core.dll / libriven_core.so) + yonetilen yedek
+// DLL derlenmemisse tum islemler C# tarafindan yapilir; boylece launcher yine calisir.
 public static class Native
 {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate void LineCb([MarshalAs(UnmanagedType.LPUTF8Str)] string line);
@@ -22,18 +23,32 @@ public static class Native
     [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern int riven_skin_to_64(byte[] i, int n, byte[] o, int cap);
     [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern int riven_skin_is_slim(byte[] i, int n);
     [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern int riven_png_size(byte[] i, int n, out int w, out int h);
-    [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] public static extern long riven_dir_size([MarshalAs(UnmanagedType.LPUTF8Str)] string p);
+    [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern long riven_dir_size([MarshalAs(UnmanagedType.LPUTF8Str)] string p);
     [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern int riven_run(IntPtr[] argv, [MarshalAs(UnmanagedType.LPUTF8Str)] string cwd, LineCb cb, long[] pid);
-    [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] public static extern void riven_kill(long pid);
+    [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern void riven_kill(long pid);
+    [DllImport("riven_core", CallingConvention = CallingConvention.Cdecl)] static extern int riven_version();
+
+    static readonly bool Has;
+    static Native()
+    {
+        try { Has = riven_version() >= 1; }
+        catch { Has = false; }   // DLL yok ya da bağımlılığı (ör. zlib) eksik
+    }
+    public static bool CoreReady => Has;
 
     static string Str(Func<byte[], int> f) { var b = new byte[128]; int n = f(b); return n < 0 ? null : Encoding.UTF8.GetString(b, 0, Math.Min(n, 127)); }
-    public static long DirSize(string p) => riven_dir_size(p);
-    public static string Sha1File(string p) => Str(b => riven_sha1_file(p, b, b.Length));
-    public static string OfflineUuid(string name) => Str(b => riven_offline_uuid(name, b, b.Length));
-    public static bool PngSize(byte[] d, out int w, out int h) => riven_png_size(d, d.Length, out w, out h) == 1;
-    public static bool IsSlim(byte[] d) => riven_skin_is_slim(d, d.Length) == 1;
+    public static long DirSize(string p) => Has ? riven_dir_size(p) : Mng.DirSize(p);
+    public static string Sha1File(string p) => Has ? Str(b => riven_sha1_file(p, b, b.Length)) : Mng.Sha1File(p);
+    public static string OfflineUuid(string name) => Has ? Str(b => riven_offline_uuid(name, b, b.Length)) : Mng.OfflineUuid(name);
+    public static bool PngSize(byte[] d, out int w, out int h)
+    {
+        if (Has) return riven_png_size(d, d.Length, out w, out h) == 1;
+        return Png.TrySize(d, out w, out h);
+    }
+    public static bool IsSlim(byte[] d) => Has ? riven_skin_is_slim(d, d.Length) == 1 : Png.IsSlim(d);
     public static byte[] SkinTo64(byte[] d)
     {
+        if (!Has) return Png.To64(d);
         var o = new byte[32768]; int n = riven_skin_to_64(d, d.Length, o, o.Length);
         if (n < 0 && -n > o.Length) { o = new byte[-n]; n = riven_skin_to_64(d, d.Length, o, o.Length); }
         if (n <= 0) return null; Array.Resize(ref o, n); return o;
@@ -41,6 +56,7 @@ public static class Native
     // Sureci calistirir, satirlari cb'ye verir, cikis kodunu dondurur. pidSet: surec baslayinca pid bildirilir.
     public static int Run(IList<string> argv, string cwd, Action<string> line, Action<long> pidSet = null)
     {
+        if (!Has) return Mng.Run(argv, cwd, line, pidSet);
         var ptrs = new IntPtr[argv.Count + 1];
         for (int i = 0; i < argv.Count; i++) ptrs[i] = Marshal.StringToCoTaskMemUTF8(argv[i]);
         LineCb cb = s => line?.Invoke(s);
@@ -52,11 +68,198 @@ public static class Native
         }
         finally { foreach (var p in ptrs) if (p != IntPtr.Zero) Marshal.FreeCoTaskMem(p); }
     }
+    public static void Kill(long pid)
+    {
+        if (Has) riven_kill(pid); else Mng.Kill(pid);
+    }
+}
+
+// ----- yonetilen yedek (DLL yokken)
+static class Mng
+{
+    public static long DirSize(string p)
+    {
+        try
+        {
+            long t = 0;
+            foreach (var f in new DirectoryInfo(p).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 }))
+            { try { t += f.Length; } catch { } }
+            return t;
+        }
+        catch { return 0; }
+    }
+    public static string Sha1File(string p)
+    {
+        try { using var fs = File.OpenRead(p); using var h = SHA1.Create(); return Convert.ToHexString(h.ComputeHash(fs)).ToLowerInvariant(); }
+        catch { return null; }
+    }
+    public static string OfflineUuid(string name)
+    {
+        var d = MD5.HashData(Encoding.UTF8.GetBytes("OfflinePlayer:" + name));
+        d[6] = (byte)((d[6] & 0x0f) | 0x30); d[8] = (byte)((d[8] & 0x3f) | 0x80);
+        var s = Convert.ToHexString(d).ToLowerInvariant();
+        return $"{s[..8]}-{s[8..12]}-{s[12..16]}-{s[16..20]}-{s[20..]}";
+    }
+    public static int Run(IList<string> argv, string cwd, Action<string> line, Action<long> pidSet)
+    {
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo(argv[0])
+            {
+                UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = cwd,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
+            };
+            for (int i = 1; i < argv.Count; i++) psi.ArgumentList.Add(argv[i]);
+            using var p = System.Diagnostics.Process.Start(psi); if (p == null) return -1;
+            pidSet?.Invoke(p.Id);
+            void Pump(StreamReader r) { string l; while ((l = r.ReadLine()) != null) line?.Invoke(l); }
+            var t1 = Task.Run(() => Pump(p.StandardOutput)); var t2 = Task.Run(() => Pump(p.StandardError));
+            p.WaitForExit(); Task.WaitAll(t1, t2); return p.ExitCode;
+        }
+        catch (Exception e) { line?.Invoke("Süreç başlatılamadı: " + e.Message); return -1; }
+    }
+    public static void Kill(long pid) { try { System.Diagnostics.Process.GetProcessById((int)pid).Kill(); } catch { } }
+}
+
+// ----- PNG çoz/uret (skin işlemleri için, yalnızca 8-bit RGBA yolu)
+static class Png
+{
+    public sealed class Img { public int W, H; public byte[] Px; }
+    static readonly uint[] CrcT = BuildCrc();
+    static uint[] BuildCrc() { var t = new uint[256]; for (uint n = 0; n < 256; n++) { uint c = n; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; t[n] = c; } return t; }
+    static uint Crc(byte[] d, int o, int n) { uint c = 0xFFFFFFFF; for (int i = 0; i < n; i++) c = CrcT[(c ^ d[o + i]) & 0xFF] ^ (c >> 8); return c ^ 0xFFFFFFFF; }
+    static int Be32(byte[] d, int o) => (d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3];
+    static bool Sig(byte[] d) => d != null && d.Length >= 33 && d[0] == 0x89 && d[1] == (byte)'P' && d[2] == (byte)'N' && d[3] == (byte)'G';
+
+    public static bool TrySize(byte[] d, out int w, out int h)
+    {
+        w = h = 0; if (!Sig(d)) return false;
+        int p = 8;
+        while (p + 12 <= d.Length)
+        {
+            int len = Be32(d, p); if (len < 0 || p + 12 + len > d.Length) return false;
+            if (d[p + 4] == (byte)'I' && d[p + 5] == (byte)'H' && d[p + 6] == (byte)'D' && d[p + 7] == (byte)'R')
+            { w = Be32(d, p + 8); h = Be32(d, p + 12); return w > 0 && h > 0 && w <= 4096 && h <= 4096; }
+            p += 12 + len;
+        }
+        return false;
+    }
+
+    public static Img Decode(byte[] d)
+    {
+        if (!Sig(d)) return null;
+        int p = 8, w = 0, h = 0, bd = 0, ct = 0, il = 0; byte[] plte = null, trns = null;
+        var idat = new MemoryStream();
+        while (p + 12 <= d.Length)
+        {
+            int len = Be32(d, p); if (len < 0 || p + 12 + len > d.Length) return null;
+            string type = Encoding.ASCII.GetString(d, p + 4, 4); int b = p + 8;
+            if (type == "IHDR") { w = Be32(d, b); h = Be32(d, b + 4); bd = d[b + 8]; ct = d[b + 9]; il = d[b + 12]; }
+            else if (type == "PLTE") { plte = new byte[len]; Array.Copy(d, b, plte, 0, len); }
+            else if (type == "tRNS") { trns = new byte[len]; Array.Copy(d, b, trns, 0, len); }
+            else if (type == "IDAT") idat.Write(d, b, len);
+            else if (type == "IEND") break;
+            p += 12 + len;
+        }
+        if (il != 0 || bd != 8 || w <= 0 || h <= 0 || w > 4096 || h > 4096) return null;
+        int ch = ct switch { 6 => 4, 2 => 3, 0 => 1, 4 => 2, 3 => 1, _ => 0 }; if (ch == 0) return null;
+        int stride = w * ch, raw = (stride + 1) * h; var z = new byte[raw];
+        try
+        {
+            idat.Position = 0; using var zs = new System.IO.Compression.ZLibStream(idat, System.IO.Compression.CompressionMode.Decompress);
+            int off = 0, n; while (off < raw && (n = zs.Read(z, off, raw - off)) > 0) off += n;
+            if (off != raw) return null;
+        }
+        catch { return null; }
+        var rawPx = new byte[stride * h];
+        for (int y = 0; y < h; y++)
+        {
+            int f = z[y * (stride + 1)], ro = y * (stride + 1) + 1, co = y * stride, uo = y > 0 ? co - stride : -1;
+            for (int x = 0; x < stride; x++)
+            {
+                int a = x >= ch ? rawPx[co + x - ch] : 0, up = uo >= 0 ? rawPx[uo + x] : 0, cc = (uo >= 0 && x >= ch) ? rawPx[uo + x - ch] : 0, v = z[ro + x];
+                switch (f)
+                {
+                    case 1: v += a; break;
+                    case 2: v += up; break;
+                    case 3: v += (a + up) >> 1; break;
+                    case 4: { int pp = a + up - cc, pa = Math.Abs(pp - a), pb = Math.Abs(pp - up), pc = Math.Abs(pp - cc); v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? up : cc); break; }
+                }
+                rawPx[co + x] = (byte)v;
+            }
+        }
+        var px = new byte[w * h * 4];
+        for (int i = 0; i < w * h; i++)
+        {
+            int s = i * ch, q = i * 4;
+            switch (ct)
+            {
+                case 6: Array.Copy(rawPx, s, px, q, 4); break;
+                case 2: px[q] = rawPx[s]; px[q + 1] = rawPx[s + 1]; px[q + 2] = rawPx[s + 2]; px[q + 3] = 255; break;
+                case 0: px[q] = px[q + 1] = px[q + 2] = rawPx[s]; px[q + 3] = 255; break;
+                case 4: px[q] = px[q + 1] = px[q + 2] = rawPx[s]; px[q + 3] = rawPx[s + 1]; break;
+                case 3:
+                    { int k = rawPx[s]; if (plte != null && k * 3 + 2 < plte.Length) { px[q] = plte[k * 3]; px[q + 1] = plte[k * 3 + 1]; px[q + 2] = plte[k * 3 + 2]; } px[q + 3] = (trns != null && k < trns.Length) ? trns[k] : (byte)255; break; }
+            }
+        }
+        return new Img { W = w, H = h, Px = px };
+    }
+
+    public static byte[] Encode(Img im)
+    {
+        using var o = new MemoryStream();
+        o.Write(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 0x1a, 10 });
+        var hd = new byte[13]; Put32(hd, 0, im.W); Put32(hd, 4, im.H); hd[8] = 8; hd[9] = 6;
+        Chunk(o, "IHDR", hd);
+        using (var ms = new MemoryStream())
+        {
+            using (var z = new System.IO.Compression.ZLibStream(ms, System.IO.Compression.CompressionLevel.Optimal, true))
+            {
+                var row = new byte[1 + im.W * 4];
+                for (int y = 0; y < im.H; y++) { row[0] = 0; Array.Copy(im.Px, y * im.W * 4, row, 1, im.W * 4); z.Write(row, 0, row.Length); }
+            }
+            Chunk(o, "IDAT", ms.ToArray());
+        }
+        Chunk(o, "IEND", Array.Empty<byte>());
+        return o.ToArray();
+    }
+    static void Put32(byte[] b, int o, int v) { b[o] = (byte)(v >> 24); b[o + 1] = (byte)(v >> 16); b[o + 2] = (byte)(v >> 8); b[o + 3] = (byte)v; }
+    static void Chunk(Stream o, string type, byte[] data)
+    {
+        var len = new byte[4]; Put32(len, 0, data.Length); o.Write(len);
+        var tb = Encoding.ASCII.GetBytes(type); o.Write(tb); o.Write(data);
+        var buf = new byte[tb.Length + data.Length]; Buffer.BlockCopy(tb, 0, buf, 0, tb.Length); Buffer.BlockCopy(data, 0, buf, tb.Length, data.Length);
+        var cb = new byte[4]; Put32(cb, 0, (int)Crc(buf, 0, buf.Length)); o.Write(cb);
+    }
+
+    public static bool IsSlim(byte[] d)
+    {
+        var im = Decode(d);
+        return im != null && im.W == 64 && im.H == 64 && im.Px[(20 * 64 + 54) * 4 + 3] == 0 && im.Px[(30 * 64 + 54) * 4 + 3] == 0;
+    }
+
+    public static byte[] To64(byte[] d)
+    {
+        var im = Decode(d); if (im == null || im.W != 64 || (im.H != 64 && im.H != 32)) return null;
+        if (im.H == 64) return d;
+        var r = new Img { W = 64, H = 64, Px = new byte[64 * 64 * 4] }; Buffer.BlockCopy(im.Px, 0, r.Px, 0, im.Px.Length);
+        void Mir(int sx, int sy, int w, int h, int dx, int dy)
+        { for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) Buffer.BlockCopy(r.Px, ((sy + y) * 64 + sx + (w - 1 - x)) * 4, r.Px, ((dy + y) * 64 + dx + x) * 4, 4); }
+        void Limb(int ox, int oy, int dx, int dy)
+        {
+            Mir(ox + 4, oy, 4, 4, dx + 4, dy); Mir(ox + 8, oy, 4, 4, dx + 8, dy);
+            Mir(ox, oy + 4, 4, 12, dx + 8, dy + 4); Mir(ox + 4, oy + 4, 4, 12, dx + 4, dy + 4);
+            Mir(ox + 8, oy + 4, 4, 12, dx, dy + 4); Mir(ox + 12, oy + 4, 4, 12, dx + 12, dy + 4);
+        }
+        Limb(0, 16, 16, 48); Limb(40, 16, 32, 48);
+        return Encode(r);
+    }
 }
 
 public static class App
 {
-    public const string Name = "Riven Launcher", Version = "2.3.10", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.3.10 (kisisel kullanim)";
+    public const string Name = "Riven Launcher", Version = "2.4.0", DefaultVersion = "1.21.11", Ua = "RivenLauncher/2.4.0 (kisisel kullanim)";
     public const string UpdateRepo = "rivendeniz/Riven-Launcher-";
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".riven");
     public static readonly string InstancesDir = Path.Combine(Home, "instances"), ConfigFile = Path.Combine(Home, "config.json"), InstancesFile = Path.Combine(Home, "instances.json");

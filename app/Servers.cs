@@ -30,19 +30,28 @@ public static class ServerList
     public static JsonObject Get(JsonObject inst)
     {
         var items = new JsonArray();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var rows = GetRows(ReadRoot(FilePath(inst)));
         for (int i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
             var name = GetString(row, "name"); var address = GetString(row, "ip");
-            if (string.IsNullOrWhiteSpace(address)) continue;
+            if (string.IsNullOrWhiteSpace(address) || !seen.Add(address)) continue;
             items.Add(new JsonObject { ["source_index"] = i, ["name"] = string.IsNullOrWhiteSpace(name) ? address : name, ["address"] = address,
-                ["lunex"] = address.Equals(LunexAddress, StringComparison.OrdinalIgnoreCase) });
+                ["icon"] = IconOf(row), ["lunex"] = address.Equals(LunexAddress, StringComparison.OrdinalIgnoreCase) });
         }
         return new JsonObject { ["items"] = items, ["lunex_saved"] = items.Any(x => (bool?)x?["lunex"] == true), ["lunex_address"] = LunexAddress, ["lunex_name"] = LunexName };
     }
     public static int Count(JsonObject inst)
-    { try { return GetRows(ReadRoot(FilePath(inst))).Count; } catch { return 0; } }
+    {
+        try
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var n = 0;
+            foreach (var row in GetRows(ReadRoot(FilePath(inst)))) { var a = GetString(row, "ip"); if (!string.IsNullOrWhiteSpace(a) && seen.Add(a)) n++; }
+            return n;
+        }
+        catch { return 0; }
+    }
 
     public static JsonObject Add(JsonObject inst, string name, string address)
     {
@@ -50,7 +59,7 @@ public static class ServerList
         if (name.Length is < 1 or > 64 || name.Any(char.IsControl)) throw new ApiError("Sunucu adı 1-64 karakter olmalı.");
         if (!IsValidAddress(address)) throw new ApiError("Sunucu adresini denetle (ör. play.example.com veya play.example.com:25565).");
         var path = FilePath(inst); var root = ReadRoot(path); var list = GetList(root);
-        if (!list.Items.Cast<Tag>().Any(t => GetString((List<Tag>)t.Value, "ip").Equals(address, StringComparison.OrdinalIgnoreCase)))
+        if (!list.Items.Select(RowOf).Where(r => r != null).Any(t => GetString(t, "ip").Equals(address, StringComparison.OrdinalIgnoreCase)))
         {
             list.Items.Add(new Tag(10, "", new List<Tag> { new(8, "name", name), new(8, "ip", address), new(1, "acceptTextures", (sbyte)1) }));
             WriteRoot(path, root);
@@ -75,7 +84,16 @@ public static class ServerList
         return !m.Groups[3].Success || (int.TryParse(m.Groups[3].Value, out var port) && port is >= 1 and <= 65535);
     }
     static string GetString(List<Tag> tags, string name) => tags.FirstOrDefault(t => t.Name == name && t.Type == 8)?.Value as string ?? "";
-    static List<List<Tag>> GetRows(Tag root) => GetList(root).Items.OfType<Tag>().Where(t => t.Type == 10).Select(t => (List<Tag>)t.Value).ToList();
+    /* oyun ikonu "data:image/png;base64,..." ya da çıplak base64 olarak saklar */
+    static string IconOf(List<Tag> row)
+    {
+        var ic = GetString(row, "icon").Trim();
+        if (ic.Length == 0 || ic.Length > 150_000) return null;
+        if (ic.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)) return ic;
+        return ic.Length > 64 ? "data:image/png;base64," + ic : null;
+    }
+    static List<Tag> RowOf(object o) => o switch { Tag t when t.Type == 10 => (List<Tag>)t.Value, List<Tag> l => l, _ => null };
+    static List<List<Tag>> GetRows(Tag root) => GetList(root).Items.Select(RowOf).Where(r => r != null).ToList();
     static TagList GetList(Tag root)
     {
         var tags = (List<Tag>)root.Value; var servers = tags.FirstOrDefault(t => t.Name == "servers");

@@ -71,6 +71,8 @@ public static class Program
         Define();
         var listener = StartServer(); var url = $"http://127.0.0.1:{App.Port}/";
         Task.Run(() => { try { Instances_TagAll(); } catch { } });
+        Task.Run(async () => { await Task.Delay(6000); try { Crash.ScanOnStartup(); } catch { } });
+        if (!Native.CoreReady) App.Log("Yerel çekirdek (riven_core) bulunamadı; dahili C# çekirdeği kullanılıyor, tüm özellikler çalışır.");
         Task.Run(Auth.AutoLogin); Discord.Start(); Task.Run(async () => { await Task.Delay(8000); while (true) { Updater.Cycle(); await Task.Delay(TimeSpan.FromMinutes(10)); } });
         try
         {
@@ -185,10 +187,10 @@ public static class Program
         return new JsonObject
         {
             ["status"] = App.Status, ["progress"] = App.ProgValue / Math.Max(App.ProgMax, 1), ["preparing"] = App.Preparing, ["running"] = running, ["account"] = Auth.Info(), ["logs"] = logs, ["log_idx"] = idx,
-            ["theme"] = App.CfgStr("theme", "aqua"), ["accent"] = App.CfgStr("accent"), ["lang"] = App.CfgStr("lang", "tr"), ["game_theme"] = App.CfgStr("riven_theme", "auto"),
+            ["theme"] = App.CfgStr("theme", "aqua"), ["accent"] = App.CfgStr("accent"), ["lang"] = App.CfgStr("lang", "tr"), ["ny_cfg"] = App.CfgStr("ny_cfg", ""), ["game_theme"] = App.CfgStr("riven_theme", "auto"),
             ["ui_accent"] = App.CfgStr("ui_accent", "#22d3ee"), ["ui_glass"] = (int?)App.Cfg["ui_glass"] ?? 62, ["ui_hud"] = (bool?)App.Cfg["ui_hud"] ?? true,
             ["ui_presets"] = new JsonArray(Presets.Select(p => (JsonNode)new JsonArray(p.Item1, p.Item2, p.Item3)).ToArray()),
-            ["update"] = App_UpdateCopy(), ["app_version"] = App.Version, ["mobile"] = false
+            ["update"] = App_UpdateCopy(), ["app_version"] = App.Version, ["mobile"] = false, ["crash"] = Crash.Snapshot()
         };
     }
     static JsonNode App_UpdateCopy() => Updater.State.DeepClone();
@@ -252,6 +254,8 @@ public static class Program
             var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Çalışan instance silinemez."); Instances.Remove(i); return Ok();
         });
         R("POST", $"/instances/{ID}/launch", (m, q, b) => { Instances.Launch(App.GetInstance(App.ValidId(m.Groups[1].Value)), (bool?)b["repair"] == true, (string)b["quick_play_server"]); return Ok(); });
+        R("POST", $"/instances/{ID}/crash/fix", (m, q, b) => Crash.Fix(App.GetInstance(App.ValidId(m.Groups[1].Value)), (string)b["action"] ?? "relaunch"));
+        R("POST", "/crash/dismiss", (m, q, b) => { Crash.Dismiss(); return Ok(); });
         R("POST", $"/instances/{ID}/folder", (m, q, b) => { var d = App.InstanceDir(App.GetInstance(App.ValidId(m.Groups[1].Value))); Directory.CreateDirectory(d); App.OpenPath(d); return Ok(); });
         R("POST", $"/instances/{ID}/icon", (m, q, b) =>
         {
@@ -346,8 +350,14 @@ public static class Program
         // gorunum / ayarlar
         R("POST", "/theme", (m, q, b) =>
         {
-            var t = (string)b["theme"]; if (t == "custom") { var col = (string)b["color"] ?? ""; if (!Regex.IsMatch(col, "^#[0-9a-fA-F]{6}$")) throw new ApiError("Geçersiz renk."); App.Cfg["accent"] = col.ToLower(); } else if (t is not ("aqua" or "green" or "blue" or "purple" or "pink" or "orange")) throw new ApiError("Geçersiz tema.");
+            var t = (string)b["theme"]; if (t == "custom") { var col = (string)b["color"] ?? ""; if (!Regex.IsMatch(col, "^#[0-9a-fA-F]{6}$")) throw new ApiError("Geçersiz renk."); App.Cfg["accent"] = col.ToLower(); } else if (t is not ("aqua" or "green" or "blue" or "purple" or "pink" or "orange" or "newyear")) throw new ApiError("Geçersiz tema.");
             App.Cfg["theme"] = t; App.SaveCfg(); return new JsonObject { ["theme"] = t, ["accent"] = App.CfgStr("accent") };
+        });
+        R("POST", "/nycfg", (m, q, b) =>
+        {
+            var j = (string)b["cfg"] ?? ""; if (j.Length > 4000) throw new ApiError("Ayar çok uzun.");
+            if (j.Length > 0) { try { System.Text.Json.Nodes.JsonNode.Parse(j); } catch { throw new ApiError("Geçersiz ayar."); } }
+            App.Cfg["ny_cfg"] = j; App.SaveCfg(); return new JsonObject { ["ok"] = true };
         });
         R("POST", "/gametheme", (m, q, b) => { var md = (string)b["mode"]; if (md is not ("auto" or "day" or "night" or "off")) throw new ApiError("Geçersiz tema modu."); App.Cfg["riven_theme"] = md; App.SaveCfg(); return new JsonObject { ["mode"] = md, ["now"] = md == "auto" ? (DateTime.Now.Hour is >= 7 and < 19 ? "day" : "night") : md }; });
         R("POST", "/gameui", (m, q, b) =>

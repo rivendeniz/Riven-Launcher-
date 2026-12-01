@@ -1,0 +1,90 @@
+/* ===== Riven · Yılbaşı teması =====
+   Ayarlar > Görünüm'den "Yılbaşı" rengi seçilince etkinleşir (html[data-theme="newyear"]).
+   Gece mavisi zemin, yakut kırmızısı vurgu, altın ışıltı. Kar, pikselli çam ormanı, ışık zinciri,
+   Noel şapkalı logo ve yeni yıl sayacı newyear.js ile eklenir. Kapatmak için index.html'den iki satırı sil. */
+
+html[data-theme="newyear"] {
+  --g: #e5384f; --g2: #ff6b81; --g3: #b01030;
+  --glow: 229,56,79; --glow2: 255,205,96;
+  --on: #ffffff; --bg1: #0a1830; --bg2: #050c1c;
+  --panel-solid: rgba(10,22,42,.94);
+  --text: #f1f4fb; --muted: #9aa9c4;
+  --glow-bg: 44,104,224; --silk1: 38,78,200; --silk2: 24,130,190; --silk3: 255,176,70;
+  --ny-gold: #ffd166; --ny-gold2: #fff1c2; --ny-pine: #082a24;
+}
+
+/* ---- yazılar ve düğmeler ---- */
+html[data-theme="newyear"] .page-head h1 {
+  background: linear-gradient(90deg, #fff 25%, var(--ny-gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="newyear"] .eyebrow { color: var(--ny-gold); letter-spacing: .14em; }
+html[data-theme="newyear"] .btn.primary,
+html[data-theme="newyear"] .lg-go {
+  background: linear-gradient(135deg, #ff6b81 0%, #d91f45 55%, #a50e2c 100%);
+  box-shadow: 0 10px 26px -8px rgba(229,56,79,.75), inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,209,102,.28);
+}
+html[data-theme="newyear"] .btn.primary:hover:not(:disabled) { box-shadow: 0 14px 34px -6px rgba(229,56,79,.85), inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,209,102,.5); }
+html[data-theme="newyear"] .panel.hero { border-color: rgba(255,209,102,.22); box-shadow: 0 20px 60px -24px rgba(229,56,79,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+html[data-theme="newyear"] .card:hover,
+html[data-theme="newyear"] .tile:hover { border-color: rgba(255,209,102,.5); }
+html[data-theme="newyear"] .statusbar .fill { background: linear-gradient(90deg, #b01030, #ff6b81 60%, var(--ny-gold)); }
+html[data-theme="newyear"] ::selection { background: rgba(255,209,102,.35); }
+
+/* ---- logo: Noel şapkası ---- */
+html[data-theme="newyear"] .rail .logo { position: relative; overflow: visible; }
+html[data-theme="newyear"] .rail .logo::after {
+  content: ""; position: absolute; left: -9px; top: -17px; width: 40px; height: 32px; pointer-events: none;
+  transform: rotate(-17deg); filter: drop-shadow(0 3px 5px rgba(0,0,0,.45));
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'><path d='M7 41C9 19 25 5 45 9c9 2 14 10 13 20l-2 12z' fill='%23e11d48'/><path d='M7 41C9 19 25 5 45 9c-9 4-17 14-19 32z' fill='%23fb4a68' opacity='.55'/><path d='M45 9c9 2 14 10 13 20l-2 12-8 0c3-9 2-22-3-32z' fill='%23a50e2c' opacity='.6'/><rect x='3' y='37' width='58' height='13' rx='6.5' fill='%23fff'/><rect x='3' y='44' width='58' height='6' rx='3' fill='%23dfe8f5'/><circle cx='52' cy='11' r='7' fill='%23fff'/><circle cx='50' cy='9' r='2.4' fill='%23f4f8ff'/></svg>") center / contain no-repeat;
+}
+@media (max-width: 760px), (max-height: 560px) { html[data-theme="newyear"] .rail .logo::after { display: none; } }
+
+/* ---- tema seçici noktası ---- */
+.theme-dot[title="Yılbaşı"], .theme-dot[title="New Year"] {
+  background: conic-gradient(from 210deg, #ff6b81, #b01030 40%, #ffd166 70%, #ff6b81) !important;
+}
+
+/* ---- dekor katmanları (yalnızca tema etkinken) ---- */
+html:not([data-theme="newyear"]):not(.ny-leave) .ny-deco { display: none !important; }
+/* tema kapanırken süsler aniden yok olmasın: kısa bir süzülme ile geri çekilir */
+html.ny-leave .ny-deco { animation: nyFadeOut .6s cubic-bezier(.4,0,.6,1) forwards !important; pointer-events: none !important; }
+html.ny-leave .who .mini::after { animation: nyFadeOut .6s cubic-bezier(.4,0,.6,1) forwards !important; }
+@keyframes nyFadeOut { from { opacity: 1; } to { opacity: 0; } }
+.ny-back { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.ny-front { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+/* ışık zinciri */
+#ny-lights { position: fixed; left: 0; top: 0; width: 100%; height: 46px; z-index: 5; pointer-events: none; overflow: hidden; }
+#ny-lights svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#ny-lights .wire { fill: none; stroke: rgba(8,16,30,.9); stroke-width: 1.6; }
+#ny-lights .bulb { animation: nyTwinkle 2.6s ease-in-out infinite; }
+#ny-lights .bulb:nth-child(3n+1) { animation-delay: -.9s; }
+#ny-lights .bulb:nth-child(3n+2) { animation-delay: -1.7s; animation-duration: 3.1s; }
+#ny-lights .cap { fill: #1a2336; }
+#ny-lights .bauble { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+@keyframes nyTwinkle { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
+
+/* yeni yıl sayacı */
+#ny-chip {
+  position: fixed; left: calc(50% + 41px); top: 33px; translate: -50% 0; z-index: 7; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px 7px 11px; border-radius: 999px; font: 600 12.5px/1 inherit; font-family: inherit; letter-spacing: .01em;
+  color: var(--ny-gold2); cursor: pointer; border: 1px solid rgba(255,209,102,.38);
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 8px 22px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .18s, border-color .18s;
+}
+#ny-chip:hover { transform: translateY(-1px); border-color: rgba(255,209,102,.75); }
+#ny-chip svg { width: 15px; height: 15px; color: var(--ny-gold); filter: drop-shadow(0 0 6px rgba(255,209,102,.8)); }
+#ny-chip b { color: #fff; font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) { #ny-lights .bulb { animation: none; } }
+@media (max-width: 760px) { #ny-chip { top: auto; bottom: 58px; left: 50%; } }
+
+/* ---- giriş ekranı: lacivert zemin + altın, kar ve ışık zinciri üstte ---- */
+html[data-theme="newyear"] #login-root { --glow: 56,112,235; --glow2: 255,205,96; --bg1: #0a1830; --bg2: #050c1c; }
+body:has(#login-root:not(:empty)) .ny-front { z-index: 71; }
+body:has(#login-root:not(:empty)) #ny-lights { z-index: 72; }
+html[data-theme="newyear"] #login-root .lg-go { background: linear-gradient(135deg, #ff6b81 0%, #d91f45 55%, #a50e2c 100%) !important; color: #fff; }
+
+/* ---- karşılama (wl) ekranı: üst ışık zinciri splash'in de üstünde ---- */
+html[data-theme="newyear"] body:has(.wl) #ny-lights { z-index: 5001; }

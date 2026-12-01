@@ -1054,7 +1054,22 @@ h2::after { background: linear-gradient(90deg, rgba(var(--glow), .5), transparen
 .lunex-server-copy { min-width: 0; }.lunex-server-copy h3 { margin: 8px 0 4px; font-size: 22px; }.lunex-server-copy code { color: #ffd8d4; font: 600 14px ui-monospace, Consolas, monospace; }
 .lunex-server-copy p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }.lunex-server-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .lunex-server-actions .btn { justify-content: center; gap: 6px; }.server-thumb { background: rgba(255,255,255,.08); color: #92e9d3; }.server-address { font-family: ui-monospace, Consolas, monospace; }
+.server-ico { width: 26px; height: 26px; border-radius: 6px; image-rendering: pixelated; object-fit: cover; }
 .server-row { flex-wrap: wrap; }.server-row .row-main { flex: 1 1 220px; }
 @media (max-width: 980px) { .lunex-card { grid-template-columns: 110px minmax(0,1fr); gap: 16px; }.lunex-art { grid-row: span 2; height: 100%; min-height: 126px; }.lunex-actions { grid-column: 2; } }
 @media (max-width: 600px) { .lunex-card { grid-template-columns: 1fr; gap: 14px; padding: 19px; }.lunex-art { grid-row: auto; height: 94px; min-height: 0; }.lunex-copy h2 { font-size: 24px; }.lunex-actions { grid-column: 1; }.lunex-buttons .btn { flex-basis: 140px; } }
 @media (max-width: 720px) { .lunex-server-card { grid-template-columns: 76px minmax(0,1fr); gap: 14px; padding: 16px; }.lunex-server-logo { width: 72px; height: 72px; border-radius: 14px; }.lunex-server-copy h3 { font-size: 19px; }.lunex-server-actions { grid-column: 1/-1; justify-content: flex-start; }.lunex-server-actions .btn { flex: 1 1 130px; }.server-row .btn.small { flex: 1; } }
+
+/* Çökme analizi penceresi */
+.crash-advice { display: flex; gap: 9px; align-items: flex-start; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--text); font-size: 13px; line-height: 1.5; }
+.crash-advice svg { flex: none; margin-top: 2px; color: #fbbf24; }
+.crash-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; font-size: 12px; color: var(--muted); }
+.crash-meta span { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); }
+.crash-meta b { color: var(--text); font-weight: 700; }
+.crash-more { margin-top: 12px; }
+.crash-more summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+.crash-log { margin: 8px 0 0; padding: 12px; max-height: 240px; overflow: auto; border-radius: 12px; background: rgba(0, 0, 0, .38);
+  border: 1px solid var(--line); font: 11.5px/1.55 ui-monospace, Consolas, monospace; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+.modal-actions { flex-wrap: wrap; }
+.modal-actions .btn { white-space: nowrap; }
