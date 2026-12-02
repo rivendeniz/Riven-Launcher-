@@ -24,25 +24,26 @@ node server.mjs
 
 Ardından `http://127.0.0.1:4173/` adresini aç.
 
-## GitHub Pages
+## GitHub Pages (gh-pages dalı)
 
-1. Bu klasörü kendi deposuna gönder (`main` dalı):
+Site, launcher deposunun (`rivendeniz/Riven-Launcher-`) `gh-pages` dalından yayınlanır. Bu klasör kendi git geçmişine sahiptir; `gh-pages` ile ortak geçmişi olmadığı için gönderim `--force` ile yapılır.
 
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Riven Launcher website"
-   git remote add origin https://github.com/<kullanici>/<depo>.git
-   git push -u origin main
-   ```
+İlk yayın veya güncelleme:
 
-2. Depo ayarlarında **Settings > Pages > Source** bölümünü **GitHub Actions** yap.
-   `.github/workflows/pages.yml` her `main` push'unda siteyi otomatik yayınlar.
-   (Alternatif: Source olarak "Deploy from a branch" seçip `main` / `/ (root)` kullan; `.nojekyll` dosyası hazır.)
+```sh
+git remote add origin https://github.com/rivendeniz/Riven-Launcher-.git   # ilk seferde
+git push --force origin main:gh-pages
+```
 
-3. Yayın adresi: `https://<kullanici>.github.io/<depo>/`
+Ardından depo ayarlarında **Settings > Pages > Build and deployment**:
 
-> Not: `server.mjs` yayında gerekmez; yalnızca yerel önizleme sunucusudur. Kurulum paketleri (`.exe`, `.deb`) bu repoya eklenmez — indirme kartları doğrudan [GitHub Releases](https://github.com/rivendeniz/Riven-Launcher-/releases) sayfasına gider.
+- **Source:** Deploy from a branch
+- **Branch:** `gh-pages` — **Folder:** `/ (root)`
+- **Save**
+
+Yayın adresi: `https://rivendeniz.github.io/Riven-Launcher-/`
+
+> `.nojekyll` dosyası Jekyll işlemesini kapatır; repoda kalmalı. Kurulum paketleri (`.exe`, `.deb`) bu repoya eklenmez — indirme kartları doğrudan [GitHub Releases](https://github.com/rivendeniz/Riven-Launcher-/releases) sayfasına gider. `server.mjs` yayında gerekmez; yalnızca yerel önizleme sunucusudur.
 
 ## Sürüm güncellerken
 
