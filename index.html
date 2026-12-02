@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1830">
+  <title>Riven Launcher — Yılbaşı Sürümü v2.4.0 | Liquid Glass Minecraft Launcher</title>
+  <meta name="description" content="C# (.NET 8) + C++17 yerel çekirdekli, Liquid Glass arayüzlü, Modrinth & CurseForge destekli yeni nesil Minecraft launcher. Yılbaşı Stüdyosu ve v2.4.0 şimdi yayında.">
+  <link rel="icon" type="image/svg+xml" href="assets/ny-logo-hat.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <!-- WebGL Sıvı İpek + Aurora Arka Plan & Yılbaşı Piksel Ormanı + Kar -->
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="scene"></canvas>
+    <canvas id="ny-back" class="ny-back"></canvas>
+  </div>
+  <canvas id="ny-front" class="ny-front" aria-hidden="true"></canvas>
+  <div id="ny-lights" aria-hidden="true"></div>
+
+  <!-- Üst Gezinti Çubuğu -->
+  <header class="site-header">
+    <nav class="nav-bar" aria-label="Ana menü">
+      <a href="#top" class="brand">
+        <img src="assets/ny-logo-hat.svg" data-riven-logo alt="Riven Launcher Logo" class="brand-logo">
+        <div class="brand-text">
+          <strong>RIVEN LAUNCHER</strong>
+          <small data-tr="YILBAŞI SÜRÜMÜ • v2.4.0" data-en="NEW YEAR EDITION • v2.4.0">YILBAŞI SÜRÜMÜ • v2.4.0</small>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a href="#studio" data-tr="Yılbaşı Stüdyosu" data-en="New Year Studio">Yılbaşı Stüdyosu</a>
+        <a href="#features" data-tr="Özellikler" data-en="Features">Özellikler</a>
+        <a href="#lunex" data-tr="Lunex Vanilla" data-en="Lunex Vanilla">Lunex Vanilla</a>
+        <a href="#changelog" data-tr="Sürüm Notları" data-en="Changelog">Sürüm Notları</a>
+        <a href="#download" data-tr="İndir" data-en="Download">İndir</a>
+      </div>
+
+      <div class="nav-actions">
+        <button id="ny-chip" class="ny-chip" type="button" data-fireworks title="Havai fişek fırlat!">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6 5.8 20.5l2-7.1L2 8.8l7.4-.4z"/>
+          </svg>
+          <span>Yeni yıla <b>30</b> gün</span>
+        </button>
+        <button id="fullscreen-toggle" class="fullscreen-btn" type="button" aria-label="Tam ekranı aç" title="Tam ekranı aç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></button>
+        <button id="lang-toggle" class="lang-btn" type="button" title="Dili değiştir / Switch language">EN</button>
+        <a href="#download" class="btn primary small ny-deco-target" data-tr="İndir v2.4.0" data-en="Download v2.4.0">İndir v2.4.0</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- HERO BÖLÜMÜ -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span data-tr="C# (.NET 8) + C++17 • LİQUİD GLASS ARAYÜZ" data-en="C# (.NET 8) + C++17 • LIQUID GLASS UI">C# (.NET 8) + C++17 • LİQUİD GLASS ARAYÜZ</span>
+          </div>
+
+          <h1 data-tr="Minecraft’ın en akıcı yılbaşı deneyimi." data-en="Minecraft’s smoothest New Year launcher.">Minecraft’ın en akıcı yılbaşı deneyimi.</h1>
+
+          <p class="hero-lead" data-tr="Riven Launcher v2.4.0; GPU hızlandırmalı aurora sahnesi, pikselli kar yağışı, tek tıkla FPS Boost, otomatik çökme teşhisi ve Modrinth / CurseForge gücünü hafif bir yerel çekirdekte birleştiriyor." data-en="Riven Launcher v2.4.0 brings GPU-accelerated aurora shaders, pixel snowfall, one-click FPS Boost, auto crash diagnosis, and full Modrinth / CurseForge discovery inside a lightweight native core.">
+            Riven Launcher v2.4.0; GPU hızlandırmalı aurora sahnesi, pikselli kar yağışı, tek tıkla FPS Boost, otomatik çökme teşhisi ve Modrinth / CurseForge gücünü hafif bir yerel çekirdekte birleştiriyor.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#download" class="btn primary big ny-deco-target">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+              <span data-tr="Windows & Linux İçin İndir" data-en="Download for Windows & Linux">Windows & Linux İçin İndir</span>
+            </a>
+            <button type="button" class="btn big ny-deco-target" data-fireworks>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color:var(--ny-gold)"><path d="M12 1.5l2.6 6.9 7.4.4-5.8 4.6 2 7.1L12 16.6 5.8 20.5l2-7.1L2 8.8l7.4-.4z"/></svg>
+              <span data-tr="Havai Fişek Patlat" data-en="Launch Fireworks">Havai Fişek Patlat</span>
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <span class="chip gold" data-tr="Yılbaşı Stüdyosu" data-en="New Year Studio">Yılbaşı Stüdyosu</span>
+            <span class="chip green" data-tr="Microsoft + Çevrimdışı Giriş" data-en="Microsoft + Offline Auth">Microsoft + Çevrimdışı Giriş</span>
+            <span class="chip">Fabric • Forge • OptiFine • Vanilla</span>
+          </div>
+
+          <div class="theme-strip">
+            <span data-tr="Canlı tema rengi:" data-en="Live theme accent:">Canlı tema rengi:</span>
+            <div data-accent-strip style="display:flex;gap:8px;align-items:center"></div>
+          </div>
+        </div>
+
+        <!-- CANLI RIVEN LAUNCHER PENCERESİ ÖNİZLEMESİ -->
+        <div class="launcher-frame" aria-label="Riven Launcher arayüz önizlemesi">
+          <!-- Kart üstü kar + çam çelengi süsü -->
+          <svg class="launcher-swag" viewBox="0 0 680 38" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0H680V6Q646 12 612 6Q578 13 544 6Q510 12 476 6Q442 13 408 6Q374 12 340 6Q306 13 272 6Q238 12 204 6Q170 13 136 6Q102 12 68 6Q34 13 0 6Z" fill="#fff" opacity=".92"/>
+            <path d="M0 7Q113 31 226 7M226 7Q340 31 453 7M453 7Q566 31 680 7" fill="none" stroke="#0b5a38" stroke-width="7" stroke-linecap="round"/>
+            <path d="M0 7Q113 31 226 7M226 7Q340 31 453 7M453 7Q566 31 680 7" fill="none" stroke="#17a05f" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 4"/>
+            <circle cx="113" cy="24" r="5" fill="#e5384f"/><circle cx="340" cy="24" r="5" fill="#ffd166"/><circle cx="566" cy="24" r="5" fill="#e5384f"/>
+          </svg>
+
+          <div class="launcher-shell">
+            <!-- Sol Çubuk (.rail) -->
+            <aside class="l-rail">
+              <div class="l-logo-wrap">
+                <img src="assets/ny-logo-hat.svg" data-riven-logo alt="Riven">
+              </div>
+              <button type="button" class="rail-btn active" data-l-tab="home" title="Ana Sayfa">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+              </button>
+              <button type="button" class="rail-btn" data-l-tab="discover" title="Keşfet (Modrinth / CurseForge)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+              </button>
+              <button type="button" class="rail-btn" data-l-tab="diagnose" title="Teşhis & HUD">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+              </button>
+              <div class="rail-inst-mini" style="background:linear-gradient(135deg,#22d3ee,#0891b2)">S</div>
+              <div class="rail-inst-mini" style="background:linear-gradient(135deg,#fb7185,#e11d48)">L</div>
+              <div class="spacer"></div>
+              <button type="button" class="rail-btn" data-l-tab="home" title="Hesap">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+              </button>
+            </aside>
+
+            <!-- Üst Çubuk (.topbar) -->
+            <div class="l-topbar">
+              <div class="l-win-title">
+                <span>Riven Launcher 2.4.0</span>
+                <span class="chip gold" style="padding:2px 8px;font-size:10.5px" data-tr="Yılbaşı" data-en="New Year">Yılbaşı</span>
+              </div>
+              <div class="l-top-right">
+                <button type="button" class="fps-pill ny-deco-target" data-l-tab="discover">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+                  FPS
+                </button>
+                <div class="who-pill">
+                  <span class="who-avatar">R</span>
+                  <span>RivenPlayer</span>
+                </div>
+                <div class="winctl-dots" aria-hidden="true">
+                  <i style="background:#f59e0b"></i>
+                  <i style="background:#22c55e"></i>
+                  <i style="background:#ef4444"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ana İçerik Alanı -->
+            <div class="l-view">
+              <!-- SEKME 1: ANA SAYFA -->
+              <div class="l-tab-panel active" data-l-panel="home">
+                <div class="l-hero-card">
+                  <div class="tile-art" data-tile-deco style="background:linear-gradient(135deg,#fb7185,#be123c)">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L19 9L12 21L5 9Z"/><path d="M5 9H19M9 3L12 9L15 3" stroke-width="1.4"/></svg>
+                  </div>
+                  <div class="l-hero-info">
+                    <span class="chip green" style="padding:3px 9px;font-size:11px" data-tr="BAŞLAMAYA HAZIR" data-en="READY TO START">BAŞLAMAYA HAZIR</span>
+                    <h3>Winter Survival 1.21.11</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                      <span class="chip">Fabric • 28 mod</span>
+                      <a href="#download" class="btn primary small ny-deco-target">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+                        <span data-tr="Oyuna Başla" data-en="Launch Game">Oyuna Başla</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="l-tiles">
+                  <div class="l-mini-tile">
+                    <div class="tile-art" data-tile-deco style="background:linear-gradient(135deg,#22d3ee,#0891b2)">L</div>
+                    <strong>Lunex Vanilla</strong>
+                    <span>1.21.11 • Fabric</span>
+                  </div>
+                  <div class="l-mini-tile">
+                    <div class="tile-art" data-tile-deco style="background:linear-gradient(135deg,#a855f7,#6d28d9)">F</div>
+                    <strong>FPS Extreme</strong>
+                    <span>Sodium + Iris</span>
+                  </div>
+                  <div class="l-mini-tile">
+                    <div class="tile-art" data-tile-deco style="background:linear-gradient(135deg,#f59e0b,#d97706)">C</div>
+                    <strong>Create Winter</strong>
+                    <span>1.20.1 • Forge</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEKME 2: KEŞFET -->
+              <div class="l-tab-panel" data-l-panel="discover">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <strong style="font-size:15px" data-tr="Modrinth & CurseForge Keşfet" data-en="Discover Modrinth & CurseForge">Modrinth & CurseForge Keşfet</strong>
+                  <span class="chip gold" data-tr=".mrpack + manifest.json" data-en=".mrpack + manifest.json">.mrpack + manifest.json</span>
+                </div>
+                <div class="l-mod-row">
+                  <div class="l-mod-icon" style="background:linear-gradient(135deg,#22c55e,#059669)">S</div>
+                  <div class="l-mod-copy">
+                    <strong>Sodium • 1.21.11</strong>
+                    <small data-tr="Modern OpenGL işleyici • 1-Tıkla FPS Boost paketine dahil" data-en="Modern OpenGL renderer • Included in 1-Click FPS Boost">Modern OpenGL işleyici • 1-Tıkla FPS Boost paketine dahil</small>
+                  </div>
+                  <button type="button" class="btn primary small ny-deco-target" data-tr="Kuruldu" data-en="Installed">Kuruldu</button>
+                </div>
+                <div class="l-mod-row">
+                  <div class="l-mod-icon" style="background:linear-gradient(135deg,#38bdf8,#2563eb)">I</div>
+                  <div class="l-mod-copy">
+                    <strong>Iris Shaders • Complementary</strong>
+                    <small data-tr="Sürüm seçici, galeri ve uyumluluk kontrolü ile tek tık kurulum" data-en="One-click install with version picker, gallery & compatibility check">Sürüm seçici, galeri ve uyumluluk kontrolü ile tek tık kurulum</small>
+                  </div>
+                  <button type="button" class="btn small ny-deco-target" data-tr="Yükle" data-en="Install">Yükle</button>
+                </div>
+                <div class="l-mod-row">
+                  <div class="l-mod-icon" style="background:linear-gradient(135deg,#f43f5e,#be123c)">R</div>
+                  <div class="l-mod-copy">
+                    <strong>Riven In-Game HUD (Sağ Shift)</strong>
+                    <small data-tr="FPS, CPS, Ping, Koordinat, Zırh ve Arkadaş Rozeti yerleşik" data-en="Built-in FPS, CPS, Ping, Coords, Armor & Friend Badges">FPS, CPS, Ping, Koordinat, Zırh ve Arkadaş Rozeti yerleşik</small>
+                  </div>
+                  <span class="chip green" data-tr="Aktif" data-en="Active">Aktif</span>
+                </div>
+              </div>
+
+              <!-- SEKME 3: OTOMATİK TEŞHİS & HUD -->
+              <div class="l-tab-panel" data-l-panel="diagnose">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong style="font-size:15px" data-tr="v2.4.0 Akıllı Çökme Doktoru" data-en="v2.4.0 Smart Crash Doctor">v2.4.0 Akıllı Çökme Doktoru</strong>
+                  <span class="chip green">C++17 + C#</span>
+                </div>
+                <div class="l-mod-row" style="border-color:rgba(255,209,102,.32)">
+                  <div class="l-mod-icon" style="background:linear-gradient(135deg,#f59e0b,#b45309)">!</div>
+                  <div class="l-mod-copy">
+                    <strong data-tr="Otomatik hs_err & latest.log Analizi" data-en="Automatic hs_err & latest.log Analysis">Otomatik hs_err & latest.log Analizi</strong>
+                    <small data-tr="Sorun algılandığında RAM artırma, mod kapatma veya sürüm onarımı tek tıkla önerilir." data-en="Suggests one-click RAM boost, mod toggle, or file repair when crashes happen.">Sorun algılandığında RAM artırma, mod kapatma veya sürüm onarımı tek tıkla önerilir.</small>
+                  </div>
+                </div>
+                <div class="l-mod-row">
+                  <div class="l-mod-icon" style="background:linear-gradient(135deg,#a855f7,#6d28d9)">P</div>
+                  <div class="l-mod-copy">
+                    <strong data-tr="Oyun Açılırken 4 Seviyeli Parkur" data-en="4-Level Parkour While Loading">Oyun Açılırken 4 Seviyeli Parkur</strong>
+                    <small data-tr="Çim Ovası, Çöl, Nether ve End biyomlarında rekor kır." data-en="Beat high scores across Grassland, Desert, Nether, and End biomes.">Çim Ovası, Çöl, Nether ve End biyomlarında rekor kır.</small>
+                  </div>
+                  <button type="button" class="btn small ny-deco-target" data-l-tab="home" data-tr="Geri" data-en="Back">Geri</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alt Durum Çubuğu (.statusbar) -->
+            <div class="l-statusbar">
+              <span class="status-dot"></span>
+              <span data-tr="Hazır • Yerel çekirdek aktif" data-en="Ready • Native core active">Hazır • Yerel çekirdek aktif</span>
+              <div class="l-bar"><div class="l-fill"></div></div>
+              <span>v2.4.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YILBAŞI STÜDYOSU BÖLÜMÜ -->
+    <section id="studio" class="section">
+      <div class="section-head">
+        <div class="eyebrow">
+          <span data-tr="GERÇEK ZAMANLI ÖZELLEŞTİRME" data-en="REAL-TIME CUSTOMIZATION">GERÇEK ZAMANLI ÖZELLEŞTİRME</span>
+        </div>
+        <h2 data-tr="Yılbaşı Stüdyosu’nu canlı dene." data-en="Try the New Year Studio live.">Yılbaşı Stüdyosu’nu canlı dene.</h2>
+        <p data-tr="Riven Launcher’ın içindeki Yılbaşı Stüdyosu’nun web önizlemesi: 3B karakterini sürükleyip döndür, şapka ve atkı seç, logoyu değiştir ve tüm sayfanın atmosferini anında özelleştir." data-en="A live preview of the built-in New Year Studio: drag to rotate your 3D character, pick festive hats and scarves, switch the Riven logo, and customize the entire scene in real time.">
+          Riven Launcher’ın içindeki Yılbaşı Stüdyosu’nun web önizlemesi: 3B karakterini sürükleyip döndür, şapka ve atkı seç, logoyu değiştir ve tüm sayfanın atmosferini anında özelleştir.
+        </p>
+      </div>
+
+      <div class="panel studio-panel">
+        <div class="studio-grid">
+          <!-- Sol Kolon: 3B Sahne + 6 Logo Seçici -->
+          <div class="studio-left">
+            <div class="char-stage">
+              <div class="stage-glow"></div>
+              <div id="ny-bubble" class="ny-bubble pop">Ho ho ho!</div>
+
+              <!-- Sahne arkası: Kar tepeciği + Çam ağacı + Kardan adam -->
+              <svg class="ny-st-back" viewBox="0 0 560 230" width="320" height="132" aria-hidden="true">
+                <defs>
+                  <radialGradient id="nyMound" cx="50%" cy="38%" r="62%">
+                    <stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#dbe8fb"/><stop offset="1" stop-color="#9db6e0" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="280" cy="198" rx="272" ry="34" fill="url(#nyMound)"/>
+                <g transform="translate(26 -6) scale(.64)">
+                  <rect x="94" y="296" width="32" height="44" rx="4" fill="#6b3f1d"/>
+                  <polygon points="4,304 216,304 110,150" fill="#0f7a4f"/>
+                  <polygon points="24,222 196,222 110,84" fill="#139a5f"/>
+                  <polygon points="48,148 172,148 110,16" fill="#1bb872"/>
+                  <path d="M110 150L64 210Q110 196 156 210Z M110 84L58 150Q110 134 162 150Z M110 16L74 62Q110 52 146 62Z" fill="#fff" opacity=".92"/>
+                  <circle cx="62" cy="268" r="9" fill="#ff4d6a" class="ny-tw"/>
+                  <circle cx="150" cy="280" r="9" fill="#ffd166" class="ny-tw" style="animation-delay:.5s"/>
+                  <circle cx="110" cy="236" r="9" fill="#7dd3fc" class="ny-tw" style="animation-delay:1s"/>
+                  <circle cx="84" cy="182" r="9" fill="#86efac" class="ny-tw" style="animation-delay:1.4s"/>
+                  <path d="M110 -6l8 18 19 2-14 12 4 19-17-10-17 10 4-19-14-12 19-2z" fill="#ffd166" stroke="#fff1c2" stroke-width="3"/>
+                </g>
+                <g transform="translate(448 38) scale(.35)">
+                  <circle cx="112" cy="316" r="106" fill="#f4f8ff" stroke="#bcd0ea" stroke-width="6"/>
+                  <circle cx="112" cy="178" r="82" fill="#f8fbff" stroke="#bcd0ea" stroke-width="6"/>
+                  <circle cx="112" cy="62" r="62" fill="#fff" stroke="#bcd0ea" stroke-width="6"/>
+                  <path d="M44 126Q112 160 180 126l-8 40Q112 190 52 166Z" fill="#e11d48"/>
+                  <circle cx="90" cy="52" r="8" fill="#16213a"/><circle cx="134" cy="52" r="8" fill="#16213a"/>
+                  <path d="M106 72L190 90L108 100Z" fill="#ff8a1f"/>
+                  <path d="M62 20C64 -24 96 -52 134 -44c22 4 32 22 30 44l-2 18z" fill="#e11d48"/>
+                  <rect x="52" y="14" width="120" height="26" rx="13" fill="#fff"/>
+                  <circle cx="154" cy="-40" r="16" fill="#fff"/>
+                </g>
+              </svg>
+
+              <!-- 3B CSS Minecraft Karakteri -->
+              <div id="char-host"></div>
+
+              <!-- Sahne önü: Hediyeler + Baston şeker -->
+              <svg class="ny-st-front" viewBox="0 0 560 230" width="320" height="132" aria-hidden="true">
+                <g transform="translate(132 160)"><rect y="12" width="52" height="32" rx="3" fill="#e11d48"/><rect x="-3" y="6" width="58" height="10" rx="3" fill="#fb4a68"/><rect x="21.5" y="6" width="9" height="38" fill="#ffd166"/></g>
+                <g transform="translate(362 168)"><rect y="10" width="46" height="28" rx="3" fill="#16a34a"/><rect x="-3" y="5" width="52" height="9" rx="3" fill="#22c55e"/><rect x="18.5" y="5" width="9" height="33" fill="#ffd166"/></g>
+                <g transform="translate(436 150)"><path d="M10 54V14a8 8 0 0 0-16 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M10 54V14a8 8 0 0 0-16 0" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" stroke-dasharray="4.4 4.8"/></g>
+              </svg>
+            </div>
+            <p class="stage-hint" data-tr="Sürükle, karakterini döndür" data-en="Drag to rotate your character">Sürükle, karakterini döndür</p>
+
+            <div class="studio-box">
+              <h4 data-tr="Launcher Logosu" data-en="Launcher Logo">Launcher Logosu</h4>
+              <div id="studio-logos" class="logo-grid"></div>
+            </div>
+          </div>
+
+          <!-- Sağ Kolon: Kombinler, Şapka, Düğme Süsleri, Ortam -->
+          <div class="studio-right">
+            <div class="studio-box">
+              <h4 data-tr="Karakter & Hazır Kombinler" data-en="Character & Presets">Karakter & Hazır Kombinler</h4>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Hazır kombin" data-en="Preset">Hazır kombin</span>
+                <div id="studio-presets" class="seg-group"></div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Şapka" data-en="Hat">Şapka</span>
+                <div id="studio-hats" class="seg-group"></div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Atkı" data-en="Scarf">Atkı</span>
+                <button id="studio-scarf-btn" type="button" class="seg-btn on">Atkı: Açık</button>
+              </div>
+            </div>
+
+            <div class="studio-box">
+              <h4 data-tr="Düğme Süsleri" data-en="Button Ornaments">Düğme Süsleri</h4>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Yoğunluk" data-en="Density">Yoğunluk</span>
+                <div id="studio-dens" class="seg-group"></div>
+                <button id="studio-shuffle" type="button" class="btn small" data-tr="Yeniden karıştır" data-en="Shuffle">Yeniden karıştır</button>
+              </div>
+              <div id="studio-kinds" class="kind-grid"></div>
+              <div class="demo-bar">
+                <a href="#download" class="btn primary ny-deco-target" data-tr="Oyuna başla" data-en="Launch game">Oyuna başla</a>
+                <button type="button" class="btn ny-deco-target" data-tr="Keşfet" data-en="Discover">Keşfet</button>
+                <button type="button" class="btn ny-deco-target" data-tr="Ayarlar" data-en="Settings">Ayarlar</button>
+                <button type="button" class="btn small ny-deco-target" data-tr="Klasör" data-en="Folder">Klasör</button>
+                <button type="button" class="btn small ny-deco-target" data-tr="Konsol" data-en="Console">Konsol</button>
+              </div>
+            </div>
+
+            <div class="studio-box">
+              <h4 data-tr="Ortam & Atmosfer" data-en="Atmosphere & Lights">Ortam & Atmosfer</h4>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Kar yağışı" data-en="Snowfall">Kar yağışı</span>
+                <div id="studio-snow" class="seg-group"></div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Işık rengi" data-en="String lights">Işık rengi</span>
+                <div id="studio-lightset" class="seg-group"></div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label" data-tr="Vurgu rengi" data-en="Accent color">Vurgu rengi</span>
+                <div data-accent-strip style="display:flex;gap:8px;align-items:center"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÖZELLİKLER BENTO IZGARASI -->
+    <section id="features" class="section">
+      <div class="section-head">
+        <div class="eyebrow">
+          <span data-tr="PERFORMANS VE TASARIM" data-en="PERFORMANCE & DESIGN">PERFORMANS VE TASARIM</span>
+        </div>
+        <h2 data-tr="Sadece güzel değil, çekirdekten hızlı." data-en="Not just pretty — fast from the core.">Sadece güzel değil, çekirdekten hızlı.</h2>
+        <p data-tr="Python’dan C# (.NET 8) + C++17’ye tamamen yeniden yazılan Riven Launcher, Photino penceresinde sıfır gecikmeyle çalışır." data-en="Rebuilt from the ground up in C# (.NET 8) + C++17, Riven Launcher runs smoothly inside a lightweight native Photino window.">
+          Python’dan C# (.NET 8) + C++17’ye tamamen yeniden yazılan Riven Launcher, Photino penceresinde sıfır gecikmeyle çalışır.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="panel bento-card span-7">
+          <div class="feat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+          </div>
+          <h3 data-tr="C# (.NET 8) + C++17 Yerel Çekirdek" data-en="C# (.NET 8) + C++17 Native Core">C# (.NET 8) + C++17 Yerel Çekirdek</h3>
+          <p data-tr="SHA-1 dosya doğrulama, çevrimdışı UUID üretimi, 64×32 skin’leri 64×64’e yükseltme, slim (Alex) algılama ve satır satır oyun günlüğü yakalama C++17 ile anlık işlenir." data-en="SHA-1 verification, offline UUID generation, 64×32 to 64×64 skin conversion, slim arm detection, and live process log streaming run natively in C++17.">
+            SHA-1 dosya doğrulama, çevrimdışı UUID üretimi, 64×32 skin’leri 64×64’e yükseltme, slim (Alex) algılama ve satır satır oyun günlüğü yakalama C++17 ile anlık işlenir.
+          </p>
+          <div class="tech-pills">
+            <span class="chip">riven_core.dll / .so</span>
+            <span class="chip">Photino WebView2</span>
+            <span class="chip" data-tr="Sessiz Güncelleme" data-en="Silent Auto-Update">Sessiz Güncelleme</span>
+          </div>
+        </article>
+
+        <article class="panel bento-card span-5">
+          <div class="feat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>
+          </div>
+          <h3 data-tr="Modrinth & CurseForge Tek Yerde" data-en="Modrinth & CurseForge Built-In">Modrinth & CurseForge Tek Yerde</h3>
+          <p data-tr="Modlar, .mrpack / manifest.json modpack’leri, shader’lar, resource pack’ler ve hazır dünyaları uyumlu sürüm listesi ve galeriyle tek tıkla kur." data-en="Install mods, .mrpack / manifest.json modpacks, shaders, resource packs, and worlds in one click with version filtering and galleries.">
+            Modlar, .mrpack / manifest.json modpack’leri, shader’lar, resource pack’ler ve hazır dünyaları uyumlu sürüm listesi ve galeriyle tek tıkla kur.
+          </p>
+          <div class="tech-pills">
+            <span class="chip green">Modrinth</span>
+            <span class="chip gold">CurseForge</span>
+          </div>
+        </article>
+
+        <article class="panel bento-card span-4">
+          <div class="feat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+          </div>
+          <h3 data-tr="Otomatik Çökme Teşhisi" data-en="Auto Crash Diagnosis">Otomatik Çökme Teşhisi</h3>
+          <p data-tr="v2.4.0 yeniliği: Çökme raporu, JVM hs_err ve latest.log incelenir; RAM artırma, mod kapatma veya sürüm onarımı tek tıkla uygulanır." data-en="New in v2.4.0: Analyzes crash reports, JVM hs_err, and latest.log to offer one-click RAM increases, mod toggling, and repairs.">
+            v2.4.0 yeniliği: Çökme raporu, JVM hs_err ve latest.log incelenir; RAM artırma, mod kapatma veya sürüm onarımı tek tıkla uygulanır.
+          </p>
+        </article>
+
+        <article class="panel bento-card span-4">
+          <div class="feat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          </div>
+          <h3 data-tr="3B Skin & Riven HUD" data-en="3D Skin & Riven HUD">3B Skin & Riven HUD</h3>
+          <p data-tr="Çevrimdışı modda otomatik RivenSkin.zip paketi, Mojang skin yükleme ve Fabric 1.21.11’de Sağ Shift ile açılan özelleştirilebilir oyun içi HUD." data-en="Automatic offline RivenSkin.zip generation, Mojang upload, plus a customizable Right-Shift in-game HUD on Fabric 1.21.11.">
+            Çevrimdışı modda otomatik RivenSkin.zip paketi, Mojang skin yükleme ve Fabric 1.21.11’de Sağ Shift ile açılan özelleştirilebilir oyun içi HUD.
+          </p>
+        </article>
+
+        <article class="panel bento-card span-4">
+          <div class="feat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.8" r="1" fill="currentColor"/></svg>
+          </div>
+          <h3 data-tr="Discord RPC & Bekleme Parkuru" data-en="Discord RPC & Parkour">Discord RPC & Bekleme Parkuru</h3>
+          <p data-tr="Sıfır ayar Discord Rich Presence, Riven arkadaş rozetleri, 1.21.11 FPS Boost düğmesi ve yükleme beklerken 4 seviyeli mini parkur oyunu." data-en="Zero-setup Discord Rich Presence, Riven friend badges, 1.21.11 FPS Boost button, and a 4-level parkour mini-game while loading.">
+            Sıfır ayar Discord Rich Presence, Riven arkadaş rozetleri, 1.21.11 FPS Boost düğmesi ve yükleme beklerken 4 seviyeli mini parkur oyunu.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- LUNEX VANILLA ÖNERİLEN SUNUCU -->
+    <section id="lunex" class="section">
+      <div class="panel lunex-panel">
+        <img src="assets/lunex-logo.png" alt="Lunex Vanilla LX Logosu" class="lunex-logo">
+        <div class="lunex-copy">
+          <span class="chip green" data-tr="ÖNERİLEN SUNUCU • MİNECRAFT JAVA" data-en="FEATURED SERVER • MINECRAFT JAVA">ÖNERİLEN SUNUCU • MİNECRAFT JAVA</span>
+          <h3>Lunex Vanilla</h3>
+          <p data-tr="Riven Launcher içinden tek tıkla servers.dat listene ekle veya doğrudan 1.21.11 instance’ı ile bağlan. Kış akşamlarında sade, akıcı bir vanilla deneyimi." data-en="Add directly to your servers.dat list from Riven Launcher or join with a 1.21.11 instance in one click.">
+            Riven Launcher içinden tek tıkla servers.dat listene ekle veya doğrudan 1.21.11 instance’ı ile bağlan. Kış akşamlarında sade, akıcı bir vanilla deneyimi.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="chip">Java 1.21.11</span>
+            <span class="chip gold" data-tr="Tek Tıkla Katılım" data-en="One-Click Join">Tek Tıkla Katılım</span>
+          </div>
+        </div>
+        <div class="lunex-actions">
+          <div class="ip-box">
+            <code>lunexvanilla.com</code>
+            <button id="copy-ip-btn" type="button" class="btn small primary" data-tr="Kopyala" data-en="Copy">Kopyala</button>
+          </div>
+          <div class="lunex-btns">
+            <a href="https://lunexvanilla.blokhan.com/" target="_blank" rel="noopener" class="btn small ny-deco-target" data-tr="Web Sitesini Aç ↗" data-en="Open Website ↗">Web Sitesini Aç ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SÜRÜM NOTLARI (CHANGELOG) -->
+    <section id="changelog" class="section">
+      <div class="section-head">
+        <div class="eyebrow">
+          <span data-tr="GELİŞTİRME GÜNLÜĞÜ" data-en="RELEASE HISTORY">GELİŞTİRME GÜNLÜĞÜ</span>
+        </div>
+        <h2 data-tr="Sürüm Notları (v2.4.0)" data-en="Release Notes (v2.4.0)">Sürüm Notları (v2.4.0)</h2>
+      </div>
+
+      <div class="changelog-list">
+        <article class="panel release-card">
+          <div class="release-top">
+            <h3>v2.4.0 — Yılbaşı & Akıllı Teşhis</h3>
+            <span class="chip gold" data-tr="En Yeni" data-en="Latest">En Yeni</span>
+          </div>
+          <ul>
+            <li data-tr="Oyun çökünce otomatik teşhis: hs_err ve latest.log incelenir, tek tıkla çözüm önerilir." data-en="Automatic crash diagnosis for crash reports, hs_err, and latest.log with one-click fixes.">Oyun çökünce otomatik teşhis: hs_err ve latest.log incelenir, tek tıkla çözüm önerilir.</li>
+            <li data-tr="Yılbaşı Stüdyosu: animasyonlu kombinler, özel yılbaşı logoları ve süs öğeleri." data-en="New Year Studio: animated character outfits, seasonal logos, and button ornaments.">Yılbaşı Stüdyosu: animasyonlu kombinler, özel yılbaşı logoları ve süs öğeleri.</li>
+            <li data-tr="Arayüz performansı ~120 FPS’e çıkarıldı; 3B karakter kenar çatlakları giderildi." data-en="UI background upgraded to ~120 FPS; 3D character seam gaps fixed.">Arayüz performansı ~120 FPS’e çıkarıldı; 3B karakter kenar çatlakları giderildi.</li>
+            <li data-tr="riven_core DLL yedek C# çekirdeği ve instance bazlı servers.dat desteği." data-en="Built-in C# fallback core and per-instance servers.dat server management.">riven_core DLL yedek C# çekirdeği ve instance bazlı servers.dat desteği.</li>
+          </ul>
+        </article>
+
+        <article class="panel release-card">
+          <div class="release-top">
+            <h3>v2.3.5 — v2.3.10</h3>
+            <span class="chip">Altyapı & Modpack</span>
+          </div>
+          <ul>
+            <li data-tr="Mod ve proje ayrıntı sayfasına uyumlu sürüm listeleri, galeri ve kurulu sürüm bilgisi." data-en="Project details view with compatible versions, gallery, and installed version badge.">Mod ve proje ayrıntı sayfasına uyumlu sürüm listeleri, galeri ve kurulu sürüm bilgisi.</li>
+            <li data-tr="Modrinth (.mrpack) ve CurseForge (manifest.json) modpack kurulumu (Fabric / Forge)." data-en="Modrinth (.mrpack) and CurseForge (manifest.json) modpack installer (Fabric / Forge).">Modrinth (.mrpack) ve CurseForge (manifest.json) modpack kurulumu (Fabric / Forge).</li>
+            <li data-tr="Microsoft cihaz kodu girişi (v1 akışı) ve sıfır kurulum Discord Rich Presence." data-en="Microsoft device-code login flow and zero-setup Discord Rich Presence.">Microsoft cihaz kodu girişi (v1 akışı) ve sıfır kurulum Discord Rich Presence.</li>
+            <li data-tr="Liquid Glass arayüz, WebGL sıvı ipek sahnesi ve sessiz otomatik güncelleme." data-en="Liquid Glass UI, WebGL liquid silk background, and silent auto-updater.">Liquid Glass arayüz, WebGL sıvı ipek sahnesi ve sessiz otomatik güncelleme.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- İNDİRME BÖLÜMÜ -->
+    <section id="download" class="section">
+      <div class="panel download-panel">
+        <div class="eyebrow">
+          <span data-tr="ÜCRETSİZ • AÇIK KAYNAK" data-en="FREE • OPEN SOURCE">ÜCRETSİZ • AÇIK KAYNAK</span>
+        </div>
+        <h2 data-tr="Riven Launcher v2.4.0’ı hemen indir." data-en="Download Riven Launcher v2.4.0 now.">Riven Launcher v2.4.0’ı hemen indir.</h2>
+        <p data-tr="Windows ve Linux için yerel kurulum paketleri. Yılbaşı temasını Ayarlar > Görünüm altından dilediğin zaman açıp kapatabilirsin." data-en="Native installers for Windows and Linux. Toggle the New Year theme anytime from Settings > Appearance.">
+          Windows ve Linux için yerel kurulum paketleri. Yılbaşı temasını Ayarlar &gt; Görünüm altından dilediğin zaman açıp kapatabilirsin.
+        </p>
+
+        <div class="dl-cards">
+          <a href="https://github.com/rivendeniz/Riven-Launcher-/releases" target="_blank" rel="noopener" class="dl-card">
+            <img src="assets/ny-logo-hat.svg" data-riven-logo alt="" width="52" height="52">
+            <strong>Windows (x64)</strong>
+            <span>Setup.exe • Windows 10 / 11</span>
+          </a>
+          <a href="https://github.com/rivendeniz/Riven-Launcher-/releases" target="_blank" rel="noopener" class="dl-card">
+            <img src="assets/ny-logo-tree.svg" alt="" width="52" height="52">
+            <strong>Linux (amd64)</strong>
+            <span>.deb • WebKitGTK</span>
+          </a>
+        </div>
+
+        <aside class="linux-info" aria-labelledby="linux-title">
+          <h3 id="linux-title" data-tr="Linux kurulumu (Debian / Ubuntu)" data-en="Linux setup (Debian / Ubuntu)">Linux kurulumu (Debian / Ubuntu)</h3>
+          <p data-tr="Yayımlanan Linux paketi amd64 için .deb biçimindedir. Gerekenler: WebKitGTK 4.1 (libwebkit2gtk-4.1-0) veya 4.0 (libwebkit2gtk-4.0-37), GTK 3 (libgtk-3-0), zlib1g ve libc6. APT bağımlılıkları otomatik yükler; xdg-utils önerilir." data-en="The published Linux package is a .deb for amd64. It requires WebKitGTK 4.1 (libwebkit2gtk-4.1-0) or 4.0 (libwebkit2gtk-4.0-37), GTK 3 (libgtk-3-0), zlib1g and libc6. APT installs the dependencies automatically; xdg-utils is recommended.">Yayımlanan Linux paketi amd64 için .deb biçimindedir. Gerekenler: WebKitGTK 4.1 (libwebkit2gtk-4.1-0) veya 4.0 (libwebkit2gtk-4.0-37), GTK 3 (libgtk-3-0), zlib1g ve libc6. APT bağımlılıkları otomatik yükler; xdg-utils önerilir.</p>
+          <code>sudo apt install ./RivenLauncher_2.4.0_amd64.deb</code>
+          <p class="linux-build" data-tr="Kaynak koddan derlemek için: .NET 8 SDK, CMake, g++ (C++17), zlib1g-dev ve dpkg-deb." data-en="To build from source: .NET 8 SDK, CMake, g++ (C++17), zlib1g-dev and dpkg-deb.">Kaynak koddan derlemek için: .NET 8 SDK, CMake, g++ (C++17), zlib1g-dev ve dpkg-deb.</p>
+        </aside>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <a href="https://github.com/rivendeniz/Riven-Launcher-/releases" target="_blank" rel="noopener" class="btn primary big ny-deco-target" data-tr="GitHub Releases’tan İndir" data-en="Download on GitHub Releases">GitHub Releases’tan İndir</a>
+          <a href="https://github.com/rivendeniz/Riven-Launcher-" target="_blank" rel="noopener" class="btn big ny-deco-target" data-tr="Kaynak Kodu (GitHub)" data-en="Source Code (GitHub)">Kaynak Kodu (GitHub)</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 Riven Launcher — <span data-tr="Yılbaşı Sürümü v2.4.0" data-en="New Year Edition v2.4.0">Yılbaşı Sürümü v2.4.0</span></div>
+      <div class="footer-links">
+        <a href="https://github.com/rivendeniz/Riven-Launcher-" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/rivendeniz/Riven-Launcher-/releases" target="_blank" rel="noopener" data-tr="Sürümler" data-en="Releases">Sürümler</a>
+        <a href="https://lunexvanilla.blokhan.com/" target="_blank" rel="noopener">Lunex Vanilla</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="scripts/bgfx.js"></script>
+  <script src="scripts/newyear-fx.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
+
+
+
+
+
