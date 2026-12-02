@@ -1594,16 +1594,6 @@ button {
   .lunex-actions {
     align-items: center;
   }
-
-  .nav-bar { gap: 10px; }
-  .nav-links { gap: 2px; }
-  .nav-links a { padding: 7px 9px; font-size: 12.5px; }
-  .ny-chip { padding: 7px 10px; font-size: 11.5px; }
-  .nav-actions { gap: 8px; }
-}
-
-@media (max-width: 960px) {
-  .nav-links { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -1701,54 +1691,4 @@ body { min-height: 100vh; min-height: 100dvh; }
 .linux-info code { display: block; overflow-wrap: anywhere; padding: 11px 13px; border-radius: 10px; background: rgba(0,0,0,.28); color: #b9f6d0; font-size: 13px; text-align: left; }
 .linux-info .linux-build { margin: 12px 0 0; font-size: 12px; }
 @media(max-width:760px) { .linux-info { padding: 17px; } }
-
-/* Mobil: üst çubuk ve launcher mockup'ı ekran genişliğine sığdır */
-html { overflow-x: hidden; }
-
-@media (max-width: 760px) {
-  .nav-bar { padding: 8px 10px; gap: 8px; }
-  .brand { gap: 9px; }
-  .brand-logo { width: 36px; height: 36px; }
-  .brand-text strong { font-size: 14px; }
-  .brand-text small { font-size: 9px; letter-spacing: 0.1em; }
-  .nav-actions { gap: 6px; }
-
-  .fullscreen-btn { display: none; }
-  .nav-actions .btn.small { padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
-
-  .launcher-frame,
-  .l-view,
-  .l-hero-info { min-width: 0; }
-
-  .launcher-shell { grid-template-columns: 56px 1fr; }
-  .l-rail { padding: 12px 0 10px; gap: 9px; }
-  .l-logo-wrap,
-  .l-logo-wrap img { width: 38px; height: 38px; }
-  .rail-btn { width: 36px; height: 36px; }
-  .rail-inst-mini { width: 32px; height: 32px; border-radius: 10px; }
-
-  .l-topbar { padding: 0 10px; gap: 6px; }
-  .l-win-title .chip,
-  .l-win-title { font-size: 11px; gap: 4px; }
-  .l-top-right { gap: 6px; }
-  .l-topbar .who-pill,
-  .l-topbar .winctl-dots { display: none; }
-
-  .l-view { padding: 12px; gap: 11px; }
-  .l-hero-card { padding: 12px; gap: 12px; }
-  .l-hero-card .tile-art { width: 64px; height: 64px; border-radius: 17px; font-size: 24px; }
-  .l-tab-panel { gap: 11px; }
-  .l-mod-copy small { white-space: normal; }
-}
-
-@media (max-width: 440px) {
-  .ny-chip { display: none; }
-  .nav-actions .btn.small { padding: 7px 10px; font-size: 12px; }
-  .release-top { align-items: flex-start; }
-  .release-top .chip { white-space: nowrap; flex-shrink: 0; }
-}
-
-@media (max-width: 380px) {
-  .brand-text small { display: none; }
-}
 
