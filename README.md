@@ -43,7 +43,7 @@ Ardından depo ayarlarında **Settings > Pages > Build and deployment**:
 
 Yayın adresi: `https://rivendeniz.github.io/Riven-Launcher-/`
 
-> `.nojekyll` dosyası Jekyll işlemesini kapatır; repoda kalmalı. Kurulum paketleri (`.exe`, `.deb`) bu repoya eklenmez — indirme kartları doğrudan [GitHub Releases](https://github.com/rivendeniz/Riven-Launcher-/releases) sayfasına gider. `server.mjs` yayında gerekmez; yalnızca yerel önizleme sunucusudur.
+> `.nojekyll` dosyası Jekyll işlemesini kapatır; repoda kalmalı. Kurulum paketleri (`.exe`, `.deb`) bu repoya eklenmez; indirme kartları sürüm etiketli dosyaları **doğrudan indirir** (ör. `releases/download/v2.4.0/...`), Releases sayfasına yönlendirmez. `server.mjs` yayında gerekmez; yalnızca yerel önizleme sunucusudur.
 
 ## Sürüm güncellerken
 
