@@ -1,0 +1,21 @@
+# Kurulum dosyaları GitHub Releases'e gider, repoya girmez
+*.exe
+*.msi
+*.deb
+*.dmg
+*.zip
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Derleme çıktıları
+build/
+dist/
