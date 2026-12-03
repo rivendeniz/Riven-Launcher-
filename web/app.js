@@ -415,22 +415,6 @@ async function launch(id, repair = false, quickPlayServer = '') {
   } catch (e) { toast(e.message, 'error'); }
 }
 
-async function joinLunex(preferredId = null) {
-  if (typeof preferredId !== 'string') preferredId = null;   // tıklama olayı parametre olarak gelirse yoksay
-  try {
-    const candidates = [...(CACHE.instances || [])].filter((i) => i.mc_version === '1.21.11');
-    let inst = candidates.find((i) => i.id === preferredId) || candidates
-      .sort((a, b) => (b.last_played || 0) - (a.last_played || 0))[0];
-    if (!inst) {
-      const created = await api('/instances', { method: 'POST', body: { name: 'Lunex Vanilla', mc_version: '1.21.11', loader: 'vanilla', color: 3, icon_key: 'star' } });
-      inst = created.instance; await loadInstances();
-    }
-    /* listeye ekleme başarısız olsa bile (oyun açık vb.) doğrudan bağlanmayı engelleme */
-    try { await api(`/instances/${inst.id}/servers/lunex`, { method: 'POST' }); } catch (_) { /* sunucu listesine eklenemedi */ }
-    await launch(inst.id, false, 'lunexvanilla.com');
-  } catch (e) { toast(e.message, 'error'); }
-}
-
 async function connectServer(id, address) {
   if (!address) return;
   await launch(id, false, address);
@@ -505,22 +489,6 @@ async function pageHome() {
   const nodes = [h('header', { class: 'page-head' },
     h('div', {}, h('h1', { id: 'home-greet' }, `Merhaba, ${S.account.name}`), h('p', { class: 'sub' }, 'Bugün hangi dünyaya dalıyoruz?')),
     h('button', { class: 'btn primary', onclick: newInstanceModal }, icon('plus', 18), 'Yeni instance'))];
-
-  nodes.push(h('section', { class: 'panel lunex-card' },
-    h('div', { class: 'lunex-art', 'aria-hidden': 'true' },
-      h('img', { class: 'lunex-logo', src: '/lunex-logo.png', alt: 'Lunex Vanilla LX logosu' })),
-    h('div', { class: 'lunex-copy' },
-      h('div', { class: 'lunex-kicker' }, h('span', { class: 'lunex-live' }), 'ÖNERİLEN SUNUCU'),
-      h('h2', {}, 'Lunex Vanilla'),
-      h('p', {}, 'Topluluğa katıl, macerana birlikte devam et.'),
-      h('div', { class: 'lunex-meta' }, h('span', {}, icon('globe', 15), 'Minecraft Java'),
-        h('span', {}, icon('shield', 15), 'Vanilla deneyimi'))),
-    h('div', { class: 'lunex-actions' },
-      h('div', { class: 'lunex-address' }, h('span', {}, 'SUNUCU ADRESİ'), h('code', {}, 'lunexvanilla.com')),
-      h('div', { class: 'lunex-buttons' },
-        h('button', { class: 'btn primary', onclick: () => copyServerAddress('lunexvanilla.com') }, icon('copy', 16), 'Adresi kopyala'),
-        h('button', { class: 'btn', onclick: () => openExternal('https://lunexvanilla.blokhan.com/') }, 'Sunucu sayfası', icon('external', 15)),
-        h('button', { class: 'btn lunex-join', onclick: joinLunex }, icon('play', 15, true), 'Hemen katıl')))));
 
   if (!instances.length) {
     nodes.push(h('div', { class: 'panel empty' }, h('div', { class: 'empty-orb' }, icon('plus', 34)),
@@ -656,6 +624,9 @@ async function pageInstance(id) {
   const isWorld = instTab === 'worlds';
   const isServer = instTab === 'servers';
   const items = data.items || [];
+  if (isServer && !items.some((server) => server.address?.toLowerCase() === 'lunexvanilla.com')) {
+    items.push({ name: 'Lunex Vanilla', address: 'lunexvanilla.com', source_index: -1, unsaved: true });
+  }
   // Arka planda dosya tanıma sürüyorsa (simge/başlık gelecek) birkaç saniye sonra listeyi sessizce tazele
   if (data.identifying && !isWorld && !isServer) {
     const hash0 = location.hash, sig0 = JSON.stringify(items);
@@ -697,10 +668,12 @@ async function pageInstance(id) {
     h('div', { class: 'thumb server-thumb' }, server.icon ? h('img', { class: 'server-ico', src: server.icon, alt: '' }) : icon('globe', 21)),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, server.name),
       h('div', { class: 'row-sub server-address' }, server.address)),
-    server.lunex ? h('span', { class: 'chip tiny green' }, 'Önerilen') : null,
-    h('button', { class: 'btn small', onclick: () => copyServerAddress(server.address) }, icon('copy', 14), 'Adresi kopyala'),
-    h('button', { class: 'btn small', title: 'Sunucuya doğrudan bağlan', onclick: () => connectServer(id, server.address) }, icon('play', 14, true), 'Katıl'),
-    h('button', { class: 'icon-btn', title: 'Sunucuyu listeden sil', onclick: async () => {
+    server.unsaved ? h('button', { class: 'btn small', onclick: async () => {
+      try { await api(`/instances/${id}/servers/add`, { method: 'POST', body: { name: server.name, address: server.address } }); toast('Sunucu Minecraft listene eklendi'); route(); }
+      catch (e) { toast(e.message, 'error'); }
+    } }, icon('plus', 14), 'Oyuna ekle') : h('button', { class: 'btn small', onclick: () => copyServerAddress(server.address) }, icon('copy', 14), 'Adresi kopyala'),
+    server.unsaved ? null : h('button', { class: 'btn small', title: 'Sunucuya doğrudan bağlan', onclick: () => connectServer(id, server.address) }, icon('play', 14, true), 'Katıl'),
+    server.unsaved ? null : h('button', { class: 'icon-btn', title: 'Sunucuyu listeden sil', onclick: async () => {
       if (!(await confirmDialog(`"${server.name}" Minecraft sunucu listesinden silinsin mi?`, 'Sil'))) return;
       try { await api(`/instances/${id}/servers/delete`, { method: 'POST', body: { index: server.source_index } }); toast('Sunucu listeden silindi'); route(); }
       catch (e) { toast(e.message, 'error'); }
@@ -747,19 +720,6 @@ async function pageInstance(id) {
         location.hash = `#/browse?instance=${id}&type=${TYPES[instTab].ptype}` + (isWorld ? '&source=curseforge' : '');
       } }, icon('compass', 15), isWorld ? 'Hazır dünya indir' : 'Keşfet\'ten ekle') : null),
     isServer ? h('div', { class: 'server-manager' },
-      h('section', { class: 'panel lunex-server-card' },
-        h('img', { class: 'lunex-server-logo', src: '/lunex-logo.png', alt: 'Lunex Vanilla LX logosu' }),
-        h('div', { class: 'lunex-server-copy' }, h('div', { class: 'lunex-kicker' }, 'ÖNERİLEN SUNUCU'),
-          h('h3', {}, 'Lunex Vanilla'), h('code', {}, 'lunexvanilla.com'),
-          h('p', {}, data.lunex_saved ? 'Sunucu Minecraft listende hazır; direkt giriş yapabilirsin.' : 'Minecraft sunucu listene ekle veya doğrudan bağlan.')),
-        h('div', { class: 'lunex-server-actions' },
-          data.lunex_saved ? h('span', { class: 'chip green chip-added', title: 'Sunucu Minecraft sunucu listende kayıtlı' }, icon('check', 13), 'Minecraft listende') : h('button', { class: 'btn', onclick: async () => {
-            try { await api(`/instances/${id}/servers/lunex`, { method: 'POST' }); toast('Lunex Vanilla Minecraft listene eklendi'); route(); }
-            catch (e) { toast(e.message, 'error'); }
-          } }, icon('plus', 15), 'Oyuna ekle'),
-          h('button', { class: 'btn primary lunex-join', disabled: S.mobile || !!S.preparing || S.running.includes(id), onclick: () => joinLunex(id) }, icon('play', 15, true), 'Direkt giriş yap'),
-          h('button', { class: 'btn small', onclick: () => copyServerAddress('lunexvanilla.com') }, icon('copy', 14), 'IP’yi kopyala'),
-          h('button', { class: 'btn small', onclick: () => openExternal('https://lunexvanilla.blokhan.com/') }, 'Web sitesi', icon('external', 14)))),
       items.length ? h('div', { class: 'list' }, serverRows)
         : h('div', { class: 'panel empty' }, h('h3', {}, 'Henüz kayıtlı sunucu yok'), h('p', { class: 'muted' }, 'Oyuna eklediğin sunucular burada görünür.')))
       : items.length ? h('div', { class: 'list' }, isWorld ? worldRows : rows)

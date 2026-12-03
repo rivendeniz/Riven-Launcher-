@@ -297,11 +297,6 @@ public static class Program
             var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Sunucuyu eklemek için önce oyunu kapat.");
             return ServerList.Add(i, (string)b["name"], (string)b["address"]);
         });
-        R("POST", $"/instances/{ID}/servers/lunex", (m, q, b) =>
-        {
-            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Lunex'i eklemek için önce oyunu kapat.");
-            return ServerList.AddLunex(i);
-        });
         R("POST", $"/instances/{ID}/servers/delete", (m, q, b) =>
         {
             var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Sunucuyu silmek için önce oyunu kapat.");

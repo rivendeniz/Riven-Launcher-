@@ -8,8 +8,6 @@ namespace Riven;
 // Minecraft servers.dat is a plain NBT compound stored per game directory.
 public static class ServerList
 {
-    public const string LunexName = "Lunex Vanilla";
-    public const string LunexAddress = "lunexvanilla.com";
     const int MaxDatBytes = 2 * 1024 * 1024;
 
     sealed class Tag(byte type, string name, object value)
@@ -38,9 +36,9 @@ public static class ServerList
             var name = GetString(row, "name"); var address = GetString(row, "ip");
             if (string.IsNullOrWhiteSpace(address) || !seen.Add(address)) continue;
             items.Add(new JsonObject { ["source_index"] = i, ["name"] = string.IsNullOrWhiteSpace(name) ? address : name, ["address"] = address,
-                ["icon"] = IconOf(row), ["lunex"] = address.Equals(LunexAddress, StringComparison.OrdinalIgnoreCase) });
+                ["icon"] = IconOf(row) });
         }
-        return new JsonObject { ["items"] = items, ["lunex_saved"] = items.Any(x => (bool?)x?["lunex"] == true), ["lunex_address"] = LunexAddress, ["lunex_name"] = LunexName };
+        return new JsonObject { ["items"] = items };
     }
     public static int Count(JsonObject inst)
     {
@@ -66,8 +64,6 @@ public static class ServerList
         }
         return Get(inst);
     }
-
-    public static JsonObject AddLunex(JsonObject inst) => Add(inst, LunexName, LunexAddress);
 
     public static JsonObject Delete(JsonObject inst, int index)
     {

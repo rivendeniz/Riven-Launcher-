@@ -1025,41 +1025,9 @@ h2::after { background: linear-gradient(90deg, rgba(var(--glow), .5), transparen
 .afk-lv b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--lv); color: #0b1410; font-size: 13px; }
 .afk-lv.on { background: color-mix(in srgb, var(--lv) 22%, transparent); box-shadow: 0 0 0 1px var(--lv) inset; }
 
-/* Lunex Vanilla partner recommendation */
-.lunex-card { --lunex: #76f5d1; display: grid; grid-template-columns: 142px minmax(220px, 1fr) minmax(260px, .85fr); align-items: center; gap: 24px;
-  margin: 8px 0 26px; padding: 24px 28px; overflow: hidden; border-color: rgba(118,245,209,.3) !important;
-  background: radial-gradient(600px 220px at 6% 120%, rgba(39,219,176,.17), transparent 75%),
-    radial-gradient(500px 230px at 100% 0%, rgba(108,94,255,.2), transparent 74%), linear-gradient(115deg, rgba(10,40,48,.94), rgba(15,21,44,.96)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 24px 55px -30px rgba(30,230,185,.35) !important; }
-.lunex-art { height: 118px; position: relative; display: grid; place-items: center; border: 1px solid rgba(118,245,209,.22); border-radius: 26px;
-  background: radial-gradient(circle at 50% 45%, rgba(93,247,208,.22), transparent 65%), linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.015)); }
-.lunex-logo { width: 102px; height: 102px; border-radius: 18px; object-fit: cover; image-rendering: pixelated; box-shadow: 0 10px 35px rgba(247,27,22,.28); }
-.lunex-orbit { position: absolute; width: 64px; height: 64px; border: 1px solid rgba(129,255,218,.22); border-radius: 50%; }
-.orbit-one { transform: scaleX(1.8) rotate(35deg); }.orbit-two { transform: scaleX(1.8) rotate(-35deg); }
-.lunex-copy { min-width: 0; }.lunex-kicker { display: flex; align-items: center; gap: 8px; color: #94ead1; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
-.lunex-live { width: 7px; height: 7px; border-radius: 50%; background: #5cf0bd; box-shadow: 0 0 12px #5cf0bd; }
-.lunex-copy h2 { margin: 10px 0 5px; color: #f3fffb; font-size: 27px; letter-spacing: -.04em; }.lunex-copy h2::after { display: none; }
-.lunex-copy p { margin: 0; color: rgba(231,255,249,.68); font-size: 14px; }
-.lunex-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; color: rgba(231,255,249,.76); font-size: 12px; }
-.lunex-meta span { display: inline-flex; align-items: center; gap: 6px; }.lunex-meta .ic { color: #8cebd2; }
-.lunex-actions { display: grid; gap: 11px; justify-items: stretch; }.lunex-address { display: grid; gap: 3px; padding: 11px 14px; border: 1px solid rgba(173,255,232,.18); border-radius: 13px; background: rgba(2,14,24,.38); }
-.lunex-address span { color: rgba(211,255,243,.56); font-size: 9px; font-weight: 800; letter-spacing: .16em; }.lunex-address code { color: #e7fff8; font: 600 16px ui-monospace, Consolas, monospace; letter-spacing: .025em; }
-.lunex-buttons { display: flex; flex-wrap: wrap; gap: 8px; }.lunex-buttons .btn { flex: 1; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 12px; white-space: nowrap; }
-.lunex-buttons .btn.primary { --glow: 105,239,197; --glow2: 177,255,231; }
-.lunex-buttons .lunex-join, .lunex-server-actions .lunex-join { color: #fff; border: 1px solid rgba(255,119,115,.5); background: linear-gradient(135deg, #e92025, #99151d) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 24px rgba(208,31,39,.26); }
-.lunex-buttons .lunex-join:hover:not(:disabled), .lunex-server-actions .lunex-join:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
-.server-manager { display: grid; gap: 16px; }.lunex-server-card { display: grid; grid-template-columns: 116px minmax(220px,1fr) minmax(190px,.8fr); align-items: center; gap: 20px; padding: 20px 22px;
-  border-color: rgba(245,64,57,.35) !important; background: radial-gradient(420px 240px at 0 50%, rgba(199,26,28,.18), transparent 75%), linear-gradient(120deg, rgba(35,16,24,.9), rgba(16,22,43,.96)) !important; }
-.lunex-server-logo { width: 104px; height: 104px; border: 1px solid rgba(255,90,80,.28); border-radius: 18px; object-fit: cover; image-rendering: pixelated; box-shadow: 0 10px 35px rgba(247,27,22,.3); }
-.lunex-server-copy { min-width: 0; }.lunex-server-copy h3 { margin: 8px 0 4px; font-size: 22px; }.lunex-server-copy code { color: #ffd8d4; font: 600 14px ui-monospace, Consolas, monospace; }
-.lunex-server-copy p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }.lunex-server-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.lunex-server-actions .btn { justify-content: center; gap: 6px; }.server-thumb { background: rgba(255,255,255,.08); color: #92e9d3; }.server-address { font-family: ui-monospace, Consolas, monospace; }
+.server-manager { display: grid; gap: 16px; }.server-thumb { background: rgba(255,255,255,.08); color: #92e9d3; }.server-address { font-family: ui-monospace, Consolas, monospace; }
 .server-ico { width: 26px; height: 26px; border-radius: 6px; image-rendering: pixelated; object-fit: cover; }
 .server-row { flex-wrap: wrap; }.server-row .row-main { flex: 1 1 220px; }
-@media (max-width: 980px) { .lunex-card { grid-template-columns: 110px minmax(0,1fr); gap: 16px; }.lunex-art { grid-row: span 2; height: 100%; min-height: 126px; }.lunex-actions { grid-column: 2; } }
-@media (max-width: 600px) { .lunex-card { grid-template-columns: 1fr; gap: 14px; padding: 19px; }.lunex-art { grid-row: auto; height: 94px; min-height: 0; }.lunex-copy h2 { font-size: 24px; }.lunex-actions { grid-column: 1; }.lunex-buttons .btn { flex-basis: 140px; } }
-@media (max-width: 720px) { .lunex-server-card { grid-template-columns: 76px minmax(0,1fr); gap: 14px; padding: 16px; }.lunex-server-logo { width: 72px; height: 72px; border-radius: 14px; }.lunex-server-copy h3 { font-size: 19px; }.lunex-server-actions { grid-column: 1/-1; justify-content: flex-start; }.lunex-server-actions .btn { flex: 1 1 130px; }.server-row .btn.small { flex: 1; } }
-
 /* Çökme analizi penceresi */
 .crash-advice { display: flex; gap: 9px; align-items: flex-start; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px;
   background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--text); font-size: 13px; line-height: 1.5; }
