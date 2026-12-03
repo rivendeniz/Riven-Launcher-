@@ -6,8 +6,8 @@ Riven Launcher v2.4.0 tanıtım sitesi. Derleme adımı olmayan, tamamen statik 
 
 | Yol | Açıklama |
 |---|---|
-| `index.html` | Tek sayfa: hero, Yılbaşı Stüdyosu, özellikler, Lunex Vanilla, sürüm notları ve indirme bölümleri (TR/EN dil değiştirici) |
-| `assets/` | Logo, yılbaşı logoları (SVG), favicon'lar ve Lunex logosu |
+| `index.html` | Tek sayfa: hero, Yılbaşı Stüdyosu, özellikler, sürüm notları ve indirme bölümleri (TR/EN dil değiştirici) |
+| `assets/` | Logo, yılbaşı logoları (SVG) ve favicon'lar |
 | `scripts/bgfx.js` | WebGL sıvı ipek + aurora arka planı |
 | `scripts/newyear-fx.js` | Kar, piksel orman, ışık zinciri ve havai fişekler |
 | `scripts/app.js` | Yılbaşı Stüdyosu, 3B karakter, süsler, dil değiştirici, indirme bağlantıları |

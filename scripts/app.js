@@ -618,16 +618,6 @@
       });
     });
 
-    const copyBtn = document.getElementById('copy-ip-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText('lunexvanilla.com');
-        } catch (_) { /* panoya erişim kısıtlıysa yine bildirim göster */ }
-        showToast(lang === 'en' ? 'Server IP copied: lunexvanilla.com' : 'Sunucu adresi kopyalandı: lunexvanilla.com');
-      });
-    }
-
     const langBtn = document.getElementById('lang-toggle');
     if (langBtn) {
       langBtn.addEventListener('click', () => {
