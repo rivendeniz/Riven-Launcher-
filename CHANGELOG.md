@@ -1,3 +1,7 @@
+## 2.4.2
+- Lunex Vanilla ana sayfadaki öneri kartından çıkarıldı; Sunucular bölümünde normal bir sunucu satırı olarak görünür.
+- Sunucu öneri etiketi, özel tanıtım kartı ve doğrudan katılma akışı kaldırıldı.
+
 ## 2.4.0
 - Oyun çökünce otomatik teşhis: çökme raporu, JVM `hs_err` ve `latest.log` incelenir; "sorunu otomatik düzelteyim mi?" penceresi teknik detaylarla açılır. RAM artırma, modları kapatma, sürümü onarma ve tekrar deneme önerileri tek tıkla uygulanır; oyun launcher kapalıyken çöktüyse sonraki açılışta yakalanır.
 - `riven_core` DLL bulunamazsa dahili C# çekirdeği devreye girer; oyun başlatma, hash/UUID, skin dönüştürme ve tüm özellikler çalışmaya devam eder.
