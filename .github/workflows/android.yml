@@ -105,13 +105,16 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         run: cp android/app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/Riven-Android.apk
 
+      - name: Stage debug APK for GitHub Release
+        if: steps.signing.outputs.available != 'true'
+        run: cp out/Riven-Android-debug.apk out/Riven-Android.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: Riven-Android-debug
           path: out/Riven-Android-debug.apk
 
-      - name: Save signed release APK
-        if: steps.signing.outputs.available == 'true'
+      - name: Save APK for GitHub Release
         uses: actions/upload-artifact@v4
         with:
           name: Riven-Android-release
@@ -119,7 +122,7 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed_release == 'true'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     permissions:
       contents: write
