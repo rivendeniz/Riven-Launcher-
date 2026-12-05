@@ -1,3 +1,7 @@
+## 2.4.5
+- Amethyst-Android tabanlı yatay Android launcher eklendi; Riven markası, Microsoft hesabı, Android Java runtime ve modpack akışı kullanılır.
+- MobileGlues kitaplıkları APK içine gömüldü; GitHub Release APK indirme/güncelleme denetimi eklendi.
+
 ## 2.4.2
 - Lunex Vanilla ana sayfadaki öneri kartından çıkarıldı; Sunucular bölümünde normal bir sunucu satırı olarak görünür.
 - Sunucu öneri etiketi, özel tanıtım kartı ve doğrudan katılma akışı kaldırıldı.
