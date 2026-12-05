@@ -42,7 +42,7 @@ jobs:
           fetch_source https://github.com/libsdl-org/SDL.git android/app_pojavlauncher/src/main/jni/SDL 6d9f2a2879bd904d8ee682aba446c7e04747b363
           fetch_source https://github.com/libsdl-org/sdl2-compat.git android/app_pojavlauncher/src/main/jni/sdl2-compat d59a51f30a2f4000f0f4947b51248bb30dc30d25
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: |
