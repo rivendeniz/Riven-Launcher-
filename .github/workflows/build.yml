@@ -20,12 +20,18 @@ jobs:
       - name: Microsoft Client ID (secret varsa)
         if: ${{ env.MS_CLIENT_ID != '' }}
         run: (Get-Content app/ClientId.cs) -replace 'ClientId = ""', 'ClientId = "${{ env.MS_CLIENT_ID }}"' | Set-Content app/ClientId.cs
-      - run: dotnet publish app/RivenLauncher.csproj -c Release -r win-x64 --self-contained true -o build/win
+      - name: Publish Windows launcher
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.5' }
+          $assemblyVersion = "$v.0"
+          dotnet publish app/RivenLauncher.csproj -c Release -r win-x64 --self-contained true -p:Version=$v "-p:AssemblyVersion=$assemblyVersion" "-p:FileVersion=$assemblyVersion" -o build/win
       - run: Copy-Item build/core/Release/*.dll build/win/
       - name: Inno Setup
         run: |
           choco install innosetup -y
-          $v = "${{ github.ref_name }}".TrimStart('v'); if ($v -notmatch '^\d+(\.\d+)+$') { $v = '0.0.0' }
+          $v = "${{ github.ref_name }}".TrimStart('v'); if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.5' }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$v packaging/installer.iss
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: build/installer/*.exe }

@@ -313,7 +313,7 @@ public static class Updater
         if (!Monitor.TryEnter(L)) return;
         try
         {
-            if ((string)State["state"] is "downloading" or "ready" or "waiting" or "installing") return; State["state"] = "checking";
+            if ((string)State["state"] is "downloading" or "ready" or "waiting" or "installing") return; State["state"] = "checking"; State["message"] = "";
             var rel = Net.Json($"https://api.github.com/repos/{App.UpdateRepo}/releases/latest", ("Accept", "application/vnd.github+json")); var tag = ((string)rel["tag_name"] ?? "").TrimStart('v');
             var asset = rel["assets"]?.AsArray().FirstOrDefault(a => ((string)a["name"]).EndsWith(Suffix));
             if (asset == null || App.CmpVer(tag, App.Version) <= 0) { State["state"] = "idle"; return; }
@@ -325,7 +325,7 @@ public static class Updater
             App.Log($"Sürüm {tag} indirildi.");
             if (OperatingSystem.IsWindows()) AutoInstall();   // Windows: otomatik kur (oyun açıksa kapanınca)
         }
-        catch (Exception e) { State["state"] = "idle"; State["progress"] = 0.0; App.Log("Güncelleme kontrolü başarısız: " + e.Message); }
+        catch (Exception e) { State["state"] = "error"; State["message"] = e.Message; State["progress"] = 0.0; App.Log("Güncelleme kontrolü başarısız: " + e.Message); }
         finally { Monitor.Exit(L); }
     });
     static bool installing;
