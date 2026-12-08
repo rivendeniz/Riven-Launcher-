@@ -1,5 +1,5 @@
 /* ===== Giriş ekranı: Liquid Glass v2 =====
-   refine.css'ten SONRA, mobile.css'ten ÖNCE yüklenir. Kapatmak için index.html'den bu satırı sil. */
+   refine.css'ten SONRA, en son yüklenir. Kapatmak için index.html'den bu satırı sil. */
 
 /* ---------- Zemin: akan aurora küreleri + ince ızgara + gren ---------- */
 #login-root {

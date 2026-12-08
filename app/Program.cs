@@ -190,12 +190,12 @@ public static class Program
             ["theme"] = App.CfgStr("theme", "aqua"), ["accent"] = App.CfgStr("accent"), ["lang"] = App.CfgStr("lang", "tr"), ["ny_cfg"] = App.CfgStr("ny_cfg", ""), ["game_theme"] = App.CfgStr("riven_theme", "auto"),
             ["ui_accent"] = App.CfgStr("ui_accent", "#22d3ee"), ["ui_glass"] = (int?)App.Cfg["ui_glass"] ?? 62, ["ui_hud"] = (bool?)App.Cfg["ui_hud"] ?? true,
             ["ui_presets"] = new JsonArray(Presets.Select(p => (JsonNode)new JsonArray(p.Item1, p.Item2, p.Item3)).ToArray()),
-            ["update"] = App_UpdateCopy(), ["app_version"] = App.Version, ["mobile"] = false, ["crash"] = Crash.Snapshot()
+            ["update"] = App_UpdateCopy(), ["app_version"] = App.Version, ["crash"] = Crash.Snapshot()
         };
     }
     static JsonNode App_UpdateCopy() => Updater.State.DeepClone();
     static JsonObject InstB(JsonObject b) => App.GetInstance(App.ValidId((string)b["instance"]));
-    static string PType(JsonObject b) { var t = (string)b["type"] ?? "mod"; if (t is not ("mod" or "resourcepack" or "shader")) throw new ApiError("Geçersiz tür."); return t; }
+    static string PType(JsonObject b) { var t = (string)b["type"] ?? "mod"; if (t is not ("mod" or "resourcepack" or "shader" or "world")) throw new ApiError("Geçersiz tür."); return t; }
 
     static void Define()
     {
@@ -289,7 +289,7 @@ public static class Program
         R("POST", $"/instances/{ID}/worlds/folder", (m, q, b) => { App.OpenPath(Worlds.Dir(App.GetInstance(App.ValidId(m.Groups[1].Value)), (string)b["folder"])); return Ok(); });
         R("POST", $"/instances/{ID}/worlds/delete", (m, q, b) =>
         {
-            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Oyun açıkken dünya silinemez."); Directory.Delete(Worlds.Dir(i, (string)b["folder"]), true); return Ok();
+            var i = App.GetInstance(App.ValidId(m.Groups[1].Value)); if (App.Running.ContainsKey((string)i["id"])) throw new ApiError("Oyun açıkken dünya silinemez."); var wdir = Worlds.Dir(i, (string)b["folder"]); Directory.Delete(wdir, true); Content.ForgetWorld(i, Path.GetFileName(wdir)); return Ok();
         });
         R("GET", $"/instances/{ID}/servers", (m, q, b) => ServerList.Get(App.GetInstance(App.ValidId(m.Groups[1].Value))));
         R("POST", $"/instances/{ID}/servers/add", (m, q, b) =>
@@ -306,11 +306,11 @@ public static class Program
         // Modrinth / CurseForge / modpack
         R("GET", "/(modrinth|curseforge)/search", (m, q, b) =>
         {
-            var ptype = Q(q, "type", "mod"); if (ptype is not ("mod" or "resourcepack" or "shader" or "modpack")) throw new ApiError("Geçersiz tür.");
+            var ptype = Q(q, "type", "mod"); if (ptype is not ("mod" or "resourcepack" or "shader" or "modpack" or "world")) throw new ApiError("Geçersiz tür.");
             JsonObject inst = Q(q, "instance") != "" ? App.GetInstance(App.ValidId(Q(q, "instance"))) : null; int.TryParse(Q(q, "offset", "0"), out var off);
             return Content.Search(m.Groups[1].Value, Q(q, "q").Trim(), ptype, inst, Math.Max(0, off), Q(q, "sort"), Q(q, "mc"));
         });
-        R("POST", "/modrinth/install", (m, q, b) => { var i = InstB(b); var t = PType(b); if (t == "mod" && Content.ModLoader(i) == null) throw new ApiError("Bu instance'a mod kurulamaz."); lock (installLock) return Content.Install(i, t, (string)b["project_id"]); });
+        R("POST", "/modrinth/install", (m, q, b) => { var i = InstB(b); var t = PType(b); if (t == "world") throw new ApiError("Hazır dünyalar yalnızca CurseForge'dan indirilir."); if (t == "mod" && Content.ModLoader(i) == null) throw new ApiError("Bu instance'a mod kurulamaz."); lock (installLock) return Content.Install(i, t, (string)b["project_id"]); });
         R("POST", "/curseforge/install", (m, q, b) => { var i = InstB(b); var t = PType(b); if (t == "mod" && Content.ModLoader(i) == null) throw new ApiError("Bu instance'a mod kurulamaz."); lock (installLock) return Content.CfInstall(i, t, (string)b["project_id"]); });
         R("POST", "/project/version", (m, q, b) =>
         {

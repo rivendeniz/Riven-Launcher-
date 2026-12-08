@@ -1,6 +1,10 @@
-## 2.4.5
-- Amethyst-Android tabanlı yatay Android launcher eklendi; Riven markası, Microsoft hesabı, Android Java runtime ve modpack akışı kullanılır.
-- MobileGlues kitaplıkları APK içine gömüldü; GitHub Release APK indirme/güncelleme denetimi eklendi.
+## 2.4.9
+- Hazır dünyalar: "Geçersiz tür" hatası giderildi. CurseForge'dan dünya arama, sürüm filtresi ve kurulum eklendi; indirilen dünya `saves` klasörüne güvenli biçimde açılır (zip-slip korumalı), kurulu dünyalar listede CurseForge etiketiyle görünür.
+- Sunucu ekleme: "Unable to cast object of type Tag to type List<ServerList+Tag>" hatası giderildi (servers.dat yazımı).
+- Oyun başlatma: Windows'ta "SHA-1 uyuşmuyor" hatası giderildi; yerel çekirdek Türkçe/Unicode karakterli kullanıcı yollarındaki dosyaları açamıyordu. Artık geniş karakterli yol kullanılır ve gerekirse C# SHA-1'e geçilir.
+
+## 2.4.8
+- Android projesi (`android/`), Android derleme iş akışı ve Android/APK'ya ait tüm kod, belge ve mobil arayüz kalıntıları kaldırıldı. Launcher yalnızca Windows (Setup.exe) ve Linux (.deb) içindir.
 
 ## 2.4.2
 - Lunex Vanilla ana sayfadaki öneri kartından çıkarıldı; Sunucular bölümünde normal bir sunucu satırı olarak görünür.

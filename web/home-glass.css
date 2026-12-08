@@ -1,5 +1,5 @@
 /* ===== Ana ekran: Liquid Glass v2 (yüzen cam paneller + yeni zemin) =====
-   login-glass.css'ten sonra, mobile.css'ten önce yüklenir. Kapatmak için index.html'den bu satırı sil. */
+   login-glass.css'ten sonra, en son yüklenir. Kapatmak için index.html'den bu satırı sil. */
 
 /* ---------- Zemin: derin gece mavisi + akan aurora + ışık huzmesi ---------- */
 .bg {

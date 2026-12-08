@@ -38,7 +38,13 @@ public static class Native
 
     static string Str(Func<byte[], int> f) { var b = new byte[128]; int n = f(b); return n < 0 ? null : Encoding.UTF8.GetString(b, 0, Math.Min(n, 127)); }
     public static long DirSize(string p) => Has ? riven_dir_size(p) : Mng.DirSize(p);
-    public static string Sha1File(string p) => Has ? Str(b => riven_sha1_file(p, b, b.Length)) : Mng.Sha1File(p);
+    public static string Sha1File(string p)
+    {
+        string r = null;
+        if (Has) { try { r = Str(b => riven_sha1_file(p, b, b.Length)); } catch { r = null; } }
+        // Yerel çekirdek dosyayı açamazsa (ör. Türkçe karakterli kullanıcı yolu) yönetilen SHA-1 kullanılır.
+        return string.IsNullOrEmpty(r) || r.Length != 40 ? Mng.Sha1File(p) : r;
+    }
     public static string OfflineUuid(string name) => Has ? Str(b => riven_offline_uuid(name, b, b.Length)) : Mng.OfflineUuid(name);
     public static bool PngSize(byte[] d, out int w, out int h)
     {
@@ -260,7 +266,7 @@ static class Png
 public static class App
 {
     public const string Name = "Riven Launcher", DefaultVersion = "1.21.11";
-    public static readonly string Version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "2.4.5";
+    public static readonly string Version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "2.4.9";
     public static readonly string Ua = $"RivenLauncher/{Version} (kisisel kullanim)";
     public const string UpdateRepo = "rivendeniz/Riven-Launcher-";
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".riven");

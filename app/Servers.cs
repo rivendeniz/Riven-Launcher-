@@ -59,7 +59,7 @@ public static class ServerList
         var path = FilePath(inst); var root = ReadRoot(path); var list = GetList(root);
         if (!list.Items.Select(RowOf).Where(r => r != null).Any(t => GetString(t, "ip").Equals(address, StringComparison.OrdinalIgnoreCase)))
         {
-            list.Items.Add(new Tag(10, "", new List<Tag> { new(8, "name", name), new(8, "ip", address), new(1, "acceptTextures", (sbyte)1) }));
+            list.Items.Add(new List<Tag> { new(8, "name", name), new(8, "ip", address), new(1, "acceptTextures", (sbyte)1) });
             WriteRoot(path, root);
         }
         return Get(inst);
@@ -181,7 +181,7 @@ public static class ServerList
             case 7: { var a = (byte[])value; WriteBE(w, a.Length); w.Write(a); break; }
             case 8: WriteString(w, (string)value); break;
             case 9: { var a = (TagList)value; w.Write(a.ElementType); WriteBE(w, a.Items.Count); foreach (var x in a.Items) WritePayload(w, a.ElementType, x); break; }
-            case 10: foreach (var t in (List<Tag>)value) { w.Write(t.Type); WriteString(w, t.Name); WritePayload(w, t.Type, t.Value); } w.Write((byte)0); break;
+            case 10: foreach (var t in (value is Tag wrapped ? (List<Tag>)wrapped.Value : (List<Tag>)value)) { w.Write(t.Type); WriteString(w, t.Name); WritePayload(w, t.Type, t.Value); } w.Write((byte)0); break;
             case 11: { var a = (int[])value; WriteBE(w, a.Length); foreach (var x in a) WriteBE(w, x); break; }
             case 12: { var a = (long[])value; WriteBE(w, a.Length); foreach (var x in a) WriteBE(w, x); break; }
         }

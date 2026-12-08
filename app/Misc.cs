@@ -377,7 +377,8 @@ public static class Worlds
     {
         var a = new JsonArray(); var d = Path.Combine(App.InstanceDir(inst), "saves"); if (!Directory.Exists(d)) return a;
         foreach (var w in new DirectoryInfo(d).GetDirectories().Where(x => File.Exists(Path.Combine(x.FullName, "level.dat"))).OrderByDescending(x => x.LastWriteTimeUtc))
-            a.Add(new JsonObject { ["folder"] = w.Name, ["name"] = w.Name, ["size"] = Native.DirSize(w.FullName), ["modified"] = new DateTimeOffset(w.LastWriteTimeUtc).ToUnixTimeSeconds() });
+            { var meta = Content.WorldMeta(inst, w.Name); var pidw = (string)meta?["project_id"]; bool cf = pidw != null && pidw.StartsWith("cf:");
+            a.Add(new JsonObject { ["folder"] = w.Name, ["name"] = w.Name, ["title"] = w.Name, ["source"] = cf ? "curseforge" : null, ["project_id"] = cf ? pidw[3..] : null, ["icon"] = cf ? (string)meta["icon"] : null, ["size"] = Native.DirSize(w.FullName), ["modified"] = new DateTimeOffset(w.LastWriteTimeUtc).ToUnixTimeSeconds() }); }
         return a;
     }
     public static string Dir(JsonObject inst, string folder)

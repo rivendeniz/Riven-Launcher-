@@ -109,7 +109,7 @@ void main(){
     for (const k in cur) gl.uniform3fv(U[k], cur[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('mob');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { draw(performance.now() + 4e4); addEventListener('resize', () => draw(performance.now() + 4e4)); return; }
   // odaktayken ~120 fps, arka plandayken 12 fps, gizliyken durur
   const loop = (now) => { requestAnimationFrame(loop); if (document.hidden) return; if (last && document.body.classList.contains('splash')) return; const gap = document.hasFocus() ? 7 : 80; if (now - last < gap) return; last = now; draw(now); };
@@ -203,6 +203,5 @@ function startScene2D() {
   }
   const loop = (now) => { requestAnimationFrame(loop); if (document.hidden || !document.hasFocus() || now - last < 33) return; last = now; draw(); };
   draw();
-  if (document.body.classList.contains('mob')) addEventListener('resize', draw);
-  else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(loop);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(loop);
 }

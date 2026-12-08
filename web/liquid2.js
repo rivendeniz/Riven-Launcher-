@@ -3,7 +3,7 @@
 (() => {
   try {
     const ua = navigator.userAgent;
-    if (!/Chrome\/|Edg\//.test(ua) || /Mobile|Android/.test(ua)) return;
+    if (!/Chrome\/|Edg\//.test(ua) || /Mobile/.test(ua)) return;
     if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
     // Kenarlara doğru ışığı büken yer değiştirme haritası (kırmızı = yatay, mavi = dikey kayma)
     const map = (w, h, r) => 'data:image/svg+xml,' + encodeURIComponent(

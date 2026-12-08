@@ -96,5 +96,3 @@ html.lens .who, html.lens .topbar .fps-btn {
 html.no-glass .hero::after, html.no-glass .panel::after, html.no-glass .modal::after, html.no-glass .lg-card::after,
 html.no-glass .hero::before, html.no-glass .modal::before { display: none; }
 html.no-glass.lens .rail, html.no-glass.lens .statusbar, html.no-glass.lens .who, html.no-glass.lens .fps-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Mobil/küçük ekran: ağır efektleri kapat (hız) */
-body.mob .hero::after, body.mob .panel::after, body.mob .modal::after, body.mob .tile-art::before { display: none; }

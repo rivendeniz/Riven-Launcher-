@@ -140,7 +140,8 @@ public static class Content
 
     public static JsonObject Search(string source, string query, string ptype, JsonObject inst, int offset, string sort, string mc)
     {
-        if (source == "curseforge") return CfSearch(query, ptype, inst, offset, sort);
+        if (source == "curseforge") return CfSearch(query, ptype, inst, offset, sort, mc);
+        if (ptype == "world") return new JsonObject { ["hits"] = new JsonArray(), ["total"] = 0, ["offset"] = offset };
         var facets = new JsonArray { new JsonArray { $"project_type:{ptype}" } };
         if (ptype == "modpack") { facets.Add(new JsonArray { "categories:fabric" }); if (!string.IsNullOrEmpty(mc)) facets.Add(new JsonArray { $"versions:{mc}" }); }
         else if (inst != null) { facets.Add(new JsonArray { $"versions:{(string)inst["mc_version"]}" }); if (ptype == "mod") facets.Add(new JsonArray { $"categories:{ModLoader(inst) ?? "fabric"}" }); }
@@ -277,11 +278,11 @@ public static class Content
         if (key != "") try { CfGet("/games/432"); } catch { App.Cfg["cf_key"] = prev; throw; }
         App.SaveCfg(); return CfStatus();
     }
-    static JsonObject CfSearch(string query, string ptype, JsonObject inst, int offset, string sort)
+    static JsonObject CfSearch(string query, string ptype, JsonObject inst, int offset, string sort, string mc = null)
     {
-        int cls = ptype switch { "mod" => 6, "resourcepack" => 12, "shader" => 6552, _ => 4471 };
+        int cls = ptype switch { "mod" => 6, "resourcepack" => 12, "shader" => 6552, "world" => 17, _ => 4471 };
         var q = $"/mods/search?gameId=432&classId={cls}&searchFilter={Uri.EscapeDataString(query)}&pageSize=20&index={offset}&sortField={(sort == "newest" ? 11 : sort == "updated" ? 3 : sort == "downloads" || query == "" ? 6 : 2)}&sortOrder=desc";
-        if (inst != null && ptype != "modpack") { q += $"&gameVersion={Uri.EscapeDataString((string)inst["mc_version"])}"; if (ptype == "mod") q += $"&modLoaderType={(ModLoader(inst) == "forge" ? 1 : 4)}"; }
+        if (inst != null && ptype != "modpack" && !(ptype == "world" && mc == "all")) { q += $"&gameVersion={Uri.EscapeDataString((string)inst["mc_version"])}"; if (ptype == "mod") q += $"&modLoaderType={(ModLoader(inst) == "forge" ? 1 : 4)}"; }
         var d = CfGet(q); var hits = new JsonArray();
         foreach (var m in d["data"].AsArray())
         {
@@ -291,8 +292,66 @@ public static class Content
         }
         return new JsonObject { ["hits"] = hits, ["total"] = Math.Min(Math.Max(0, Number(d["pagination"]?["totalCount"])), 10000), ["offset"] = offset };
     }
+    // ---- CurseForge hazır dünya (saves klasörüne kurulur)
+    public static void ForgetWorld(JsonObject inst, string folder)
+    {
+        try { lock (App.DataLock) { var idx = LoadIndex(inst); if (idx.Remove($"worlds/{folder}")) App.WriteJson(IndexPath(inst), idx); } } catch { }
+    }
+    public static JsonObject WorldMeta(JsonObject inst, string folder)
+        => LoadIndex(inst)[$"worlds/{folder}"] as JsonObject;
+    static string UniqueDir(string root, string name)
+    {
+        var safe = Regex.Replace(name ?? "", @"[\\/:*?""<>|\x00-\x1f]", "_").Trim(' ', '.'); if (safe.Length == 0) safe = "Dunya"; if (safe.Length > 60) safe = safe[..60].TrimEnd(' ', '.');
+        var d = Path.Combine(root, safe); for (int n = 2; Directory.Exists(d); n++) d = Path.Combine(root, $"{safe} ({n})"); return d;
+    }
+    public static JsonObject CfInstallWorld(JsonObject inst, string pid, string fileId = null)
+    {
+        var modId = CfId(pid); var mc = (string)inst["mc_version"] ?? "";
+        var project = CfGet($"/mods/{modId}")["data"]; var title = (string)project["name"] ?? "CurseForge dünyası";
+        var idx0 = LoadIndex(inst);
+        if (fileId == null) foreach (var kv in idx0) if (kv.Key.StartsWith("worlds/") && (string)kv.Value?["project_id"] == "cf:" + pid && Directory.Exists(Path.Combine(App.InstanceDir(inst), "saves", kv.Key[7..])))
+            return new JsonObject { ["installed"] = new JsonArray(), ["skipped"] = true, ["manual"] = new JsonArray() };
+        List<JsonNode> Files(bool filter) => (CfGet($"/mods/{modId}/files?pageSize=50" + (filter ? $"&gameVersion={Uri.EscapeDataString(mc)}" : ""))["data"] as JsonArray ?? new())
+            .Where(f => f != null && (fileId == null || Number(f["id"], -1).ToString(CultureInfo.InvariantCulture) == fileId)).OrderByDescending(f => (string)f["fileDate"]).ToList();
+        var files = Files(true); if (files.Count == 0) files = Files(false);
+        if (files.Count == 0) throw new ApiError("Bu dünya için indirilebilir dosya bulunamadı.");
+        var file = files[0]; var url = (string)file["downloadUrl"];
+        if (url == null) return new JsonObject { ["installed"] = new JsonArray(), ["skipped"] = false, ["manual"] = new JsonArray { new JsonObject { ["title"] = title, ["url"] = (string)project["links"]?["websiteUrl"] ?? $"https://www.curseforge.com/minecraft/worlds/{(string)project["slug"]}" } } };
+        var sha1 = (file["hashes"] as JsonArray)?.FirstOrDefault(h => Number(h["algo"], -1) == 1)?["value"]?.ToString();
+        var saves = Path.Combine(App.InstanceDir(inst), "saves"); Directory.CreateDirectory(saves);
+        var tmp = Path.Combine(Path.GetTempPath(), "riven_world_" + Guid.NewGuid().ToString("N") + ".zip");
+        string folder;
+        try
+        {
+            Net.Download(url, tmp, sha1).GetAwaiter().GetResult();
+            using var z = ZipFile.OpenRead(tmp);
+            var levels = z.Entries.Where(e => e.FullName.Replace('\\', '/').EndsWith("level.dat", StringComparison.OrdinalIgnoreCase) && (e.FullName.Replace('\\', '/') == "level.dat" || e.FullName.Replace('\\', '/').EndsWith("/level.dat", StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(e => e.FullName.Count(c => c == '/' || c == '\\')).ToList();
+            if (levels.Count == 0) throw new ApiError("Bu dosya geçerli bir Minecraft dünyası içermiyor.");
+            var lp = levels[0].FullName.Replace('\\', '/'); var prefix = lp[..^"level.dat".Length];
+            var rootName = prefix.Length == 0 ? Path.GetFileNameWithoutExtension((string)file["fileName"] ?? title) : prefix.TrimEnd('/').Split('/').Last();
+            var dest = UniqueDir(saves, rootName); folder = Path.GetFileName(dest); var full = Path.GetFullPath(dest) + Path.DirectorySeparatorChar;
+            long total = 0; Directory.CreateDirectory(dest);
+            try
+            {
+                foreach (var e in z.Entries)
+                {
+                    var n = e.FullName.Replace('\\', '/'); if (!n.StartsWith(prefix, StringComparison.Ordinal) || n.EndsWith("/")) continue;
+                    var rel = n[prefix.Length..]; if (rel.Length == 0) continue;
+                    var target = Path.GetFullPath(Path.Combine(dest, rel)); if (!target.StartsWith(full, StringComparison.OrdinalIgnoreCase)) continue;   // zip-slip
+                    total += e.Length; if (total > 4L * 1024 * 1024 * 1024) throw new ApiError("Dünya dosyası çok büyük.");
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)); e.ExtractToFile(target, true);
+                }
+            }
+            catch { try { Directory.Delete(dest, true); } catch { } throw; }
+        }
+        finally { try { File.Delete(tmp); } catch { } }
+        lock (App.DataLock) { var idx = LoadIndex(inst); idx[$"worlds/{folder}"] = new JsonObject { ["project_id"] = "cf:" + pid, ["title"] = title, ["icon"] = (string)project["logo"]?["url"] }; App.WriteJson(IndexPath(inst), idx); }
+        return new JsonObject { ["installed"] = new JsonArray { title }, ["skipped"] = false, ["manual"] = new JsonArray() };
+    }
     public static JsonObject CfInstall(JsonObject inst, string ptype, string pid, string fileId = null)
     {
+        if (ptype == "world") return CfInstallWorld(inst, pid, fileId);
         var ctype = Key(ptype); var mc = (string)inst["mc_version"]; var ldr = ModLoader(inst); var modId = CfId(pid);
         var q = $"/mods/{modId}/files?gameVersion={Uri.EscapeDataString(mc)}" + (ptype == "mod" ? $"&modLoaderType={(ldr == "forge" ? 1 : 4)}" : "");
         var files = CfGet(q)["data"].AsArray().Where(f => fileId == null || Number(f["id"], -1).ToString(CultureInfo.InvariantCulture) == fileId).OrderByDescending(f => (string)f["fileDate"]).ToList();

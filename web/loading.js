@@ -47,7 +47,7 @@
 
   function render() {
     if (!overlay) return;
-    const busy = !!S.preparing && !S.mobile;
+    const busy = !!S.preparing;
     const show = busy && !hidden;
     overlay.classList.toggle('on', show);
     chip.classList.toggle('on', busy && hidden);

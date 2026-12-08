@@ -24,14 +24,14 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ github.ref_name }}".TrimStart('v')
-          if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.5' }
+          if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.9' }
           $assemblyVersion = "$v.0"
           dotnet publish app/RivenLauncher.csproj -c Release -r win-x64 --self-contained true -p:Version=$v "-p:AssemblyVersion=$assemblyVersion" "-p:FileVersion=$assemblyVersion" -o build/win
       - run: Copy-Item build/core/Release/*.dll build/win/
       - name: Inno Setup
         run: |
           choco install innosetup -y
-          $v = "${{ github.ref_name }}".TrimStart('v'); if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.5' }
+          $v = "${{ github.ref_name }}".TrimStart('v'); if ($v -notmatch '^\d+(\.\d+)+$') { $v = '2.4.9' }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$v packaging/installer.iss
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: build/installer/*.exe }

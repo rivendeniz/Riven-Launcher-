@@ -91,7 +91,14 @@ static int copy_out(const std::string& s, char* buf, int cap) {
 }
 
 API int riven_sha1_file(const char* path, char* out, int cap) {
-    FILE* f = fopen(path, "rb"); if (!f) return -1;
+#ifdef _WIN32
+    int wn = MultiByteToWideChar(CP_UTF8, 0, path, -1, 0, 0); if (wn <= 0) return -1;
+    std::wstring wp(wn, 0); MultiByteToWideChar(CP_UTF8, 0, path, -1, &wp[0], wn);
+    FILE* f = _wfopen(wp.c_str(), L"rb");
+#else
+    FILE* f = fopen(path, "rb");
+#endif
+    if (!f) return -1;
     Sha1 s; std::vector<uint8_t> b(1 << 20); size_t n;
     while ((n = fread(b.data(), 1, b.size(), f)) > 0) s.update(b.data(), n);
     fclose(f); return copy_out(s.hex(), out, cap);
